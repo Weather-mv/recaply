@@ -6,7 +6,7 @@ FROM python:3.13-slim
 WORKDIR /app
 COPY requirements-cloud.txt .
 RUN pip install --no-cache-dir -r requirements-cloud.txt
-COPY accounts.py auth.py cloud.py cloud_api.py config.py webutil.py ./
+COPY accounts.py auth.py cloud.py cloud_api.py config.py dev_routes.py webutil.py ./
 COPY templates ./templates
 COPY static ./static
 

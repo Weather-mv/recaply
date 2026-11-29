@@ -20,7 +20,7 @@ os.environ.setdefault("RECAPLY_DESKTOP", "0")
 os.environ.setdefault("RECAPLY_DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "cloud_data"))
 os.environ.setdefault("PORT", "8000")
 
-from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory  # noqa: E402
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory, url_for  # noqa: E402
 
 import auth  # noqa: E402
 import cloud_api  # noqa: E402
@@ -81,6 +81,14 @@ def app_home():
     page finds it on 127.0.0.1, signs it in to this account and opens Kinoflow in this tab."""
     link, _ = installer()
     return render_template("webapp.html", installer=link, version=VERSION, ports=HELPER_PORTS)
+
+
+@app.route("/studio", defaults={"rest": ""}, strict_slashes=False)
+@app.route("/studio/<path:rest>")
+def studio(rest):
+    """The studio runs in the Kinoflow app on the user's PC, not on this server: links to it
+    (the account pages' menu, the landing page) go to the web app page, which opens it."""
+    return redirect(url_for("app_home"))
 
 
 @app.post("/app/connect")

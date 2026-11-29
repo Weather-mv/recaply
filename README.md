@@ -676,7 +676,8 @@ Upload and unzip it to `~/recaply`, `pip install --user -r
 requirements-cloud.txt`, add a manual-configuration web app, paste
 `deploy/pythonanywhere_wsgi.py` into its WSGI file, map `/static/` to
 `~/recaply/static` on the Web tab, turn on Force HTTPS and reload. Then build
-the app against it: `builduild.ps1 -CloudUrl https://<username>.pythonanywhere.com`.
+the app against it: `builduild.ps1 -CloudUrl https://<username>.pythonanywhere.com`. Every step, click by click:
+[deploy/PUBLISHING.md](deploy/PUBLISHING.md).
 
 **Docker / a VPS:**
 
