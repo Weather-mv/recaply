@@ -1,4 +1,4 @@
-import { BarChart3, Bot, ChevronRight, Clapperboard, Cpu, FileText, FolderKanban, ListTodo, Megaphone, Menu, Moon, Palette, Plus, Radio, Settings as Cog, Sparkles, Sun, Wand2, TriangleAlert, X, Zap } from "lucide-react";
+import { BarChart3, Bot, ChevronRight, Clapperboard, Code2, Cpu, FileText, FolderKanban, ListTodo, Megaphone, Menu, Moon, Palette, Plus, Radio, Settings as Cog, Sparkles, Sun, Wand2, TriangleAlert, X, Zap } from "lucide-react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { StatusDot } from "@/components/ui/viz";
@@ -120,6 +120,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             </NavLink>
           );
         })}
+        {session?.user.developer && (
+          // a server page (users and subscriptions live with the accounts), so a plain link, not a route
+          <a href="/dev" className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-ink/[.04] hover:text-foreground">
+            <Code2 className="size-[18px] text-muted-foreground group-hover:text-foreground" />
+            <span className="flex-1">Developer</span>
+          </a>
+        )}
       </nav>
 
       <div className="mt-auto space-y-3">

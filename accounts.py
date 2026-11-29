@@ -133,7 +133,22 @@ def init():
                 at REAL NOT NULL,
                 PRIMARY KEY (user_id, key)
             );
+            CREATE TABLE IF NOT EXISTS admin_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                at REAL NOT NULL,
+                admin_id INTEGER,
+                admin_email TEXT NOT NULL DEFAULT '',
+                target_id INTEGER,
+                target_email TEXT NOT NULL DEFAULT '',
+                action TEXT NOT NULL,
+                detail TEXT NOT NULL DEFAULT ''
+            );
         """)
+        cols = {r[1] for r in con.execute("PRAGMA table_info(users)")}
+        if "access" not in cols:          # '' = by plan, 'full' = everything free, 'blocked' = can't sign in
+            con.execute("ALTER TABLE users ADD COLUMN access TEXT NOT NULL DEFAULT ''")
+        if "dev_note" not in cols:
+            con.execute("ALTER TABLE users ADD COLUMN dev_note TEXT NOT NULL DEFAULT ''")
 
 
 def _row(r):
@@ -227,6 +242,14 @@ def delete_user(uid):
         con.execute("DELETE FROM users WHERE id = ?", (uid,))
 
 
+ACCESS = {"": "By plan", "full": "Full access", "blocked": "Blocked"}
+BLOCKED_MSG = "This account has been disabled. Contact support if you think this is a mistake."
+
+
+def is_blocked(user):
+    return bool(user) and user.get("access") == "blocked"
+
+
 # ---------- Windows app sign-ins ----------
 # The app gets a random token at login; only its SHA-256 is stored. Changing
 # the password (session_ver) signs every PC out.
@@ -251,7 +274,7 @@ def user_for_token(token):
     r = db().execute("SELECT user_id, session_ver, last_seen FROM devices WHERE token_hash = ?",
                      (_token_hash(token),)).fetchone()
     user = get(r[0]) if r else None
-    if not user or user["session_ver"] != r[1]:
+    if not user or user["session_ver"] != r[1] or is_blocked(user):
         return None
     if time.time() - r[2] > 3600:
         with _write, db() as con:
@@ -267,7 +290,8 @@ def revoke_token(token):
 def public_user(user):
     """What the Windows app may know about the account."""
     return {k: user[k] for k in ("id", "email", "name", "plan", "plan_status", "created")} | {
-        "is_admin": bool(user["is_admin"]), "has_billing": bool(user.get("stripe_customer"))}
+        "is_admin": bool(user["is_admin"]), "has_billing": bool(user.get("stripe_customer")),
+        "access": user.get("access") or ""}
 
 
 # ---------- plans and usage ----------
@@ -280,7 +304,7 @@ def plan_of(user):
     """The plan the user gets right now (a cancelled plan lasts until its paid period ends)."""
     if not user:
         return "free"
-    if user["is_admin"]:
+    if user["is_admin"] or user.get("access") == "full":
         return "pro"
     plan = user["plan"] if user["plan"] in PLANS else "free"
     if plan in PAID and user["plan_status"] in ("canceled", "past_due") and (user["period_ends"] or 0) < time.time():
@@ -303,8 +327,13 @@ def entitlements(user):
     out = {"plan": key, "name": plan["name"], "limit": plan["clips"], "used": n,
            "left": None if plan["clips"] is None else max(0, plan["clips"] - n),
            "watermark": plan["watermark"], "priority": plan["priority"], "parallel": plan["parallel"],
-           "admin": bool(user["is_admin"]), "status": user["plan_status"], "can_create": True, "reason": ""}
-    if key == "free":
+           "admin": bool(user["is_admin"]), "status": user["plan_status"], "can_create": True, "reason": "",
+           "access": user.get("access") or ""}
+    if is_blocked(user):
+        out.update(can_create=False, reason=BLOCKED_MSG)
+    elif user.get("access") == "full" and not user["is_admin"]:
+        pass                                  # full access from a developer: everything, no limits
+    elif key == "free":
         left_s = user["trial_ends"] - time.time()
         out["trial_days_left"] = max(0, int(-(-left_s // DAY)))
         if left_s <= 0:
@@ -464,3 +493,165 @@ def handle_event(event):
         if plan:
             fields["plan"] = plan
         update(r[0], **fields)
+
+
+# ---------- developer mode (admins only; see dev_routes.py) ----------
+# Every change is written to admin_log with who did it, so it can be checked later.
+
+def log_action(admin, target, action, detail=""):
+    with _write, db() as con:
+        con.execute("INSERT INTO admin_log (at, admin_id, admin_email, target_id, target_email, action, detail) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (time.time(), admin["id"] if admin else None, admin["email"] if admin else "",
+                     target["id"] if target else None, target["email"] if target else "", action, str(detail)[:300]))
+
+
+def admin_log(limit=60):
+    return [dict(r) for r in db().execute("SELECT * FROM admin_log ORDER BY id DESC LIMIT ?", (limit,))]
+
+
+def list_users(q="", flt="", limit=200):
+    """Users with their current plan, usage this period and sign-ins, newest first."""
+    sql, args = "SELECT * FROM users WHERE 1=1", []
+    q = str(q or "").strip()
+    if q:
+        sql += " AND (email LIKE ? OR name LIKE ?)"
+        args += [f"%{q}%", f"%{q}%"]
+    if flt == "paid":
+        sql += " AND plan IN ('starter', 'pro') AND plan_status NOT IN ('canceled')"
+    elif flt == "trial":
+        sql += " AND plan = 'free' AND access = '' AND is_admin = 0"
+    elif flt in ("full", "blocked"):
+        sql += " AND access = ?"
+        args.append(flt)
+    elif flt == "admin":
+        sql += " AND is_admin = 1"
+    sql += " ORDER BY created DESC LIMIT ?"
+    args.append(int(limit))
+    out = []
+    for r in db().execute(sql, args).fetchall():
+        u = dict(r)
+        u.pop("pw_hash", None)
+        e = entitlements(u)
+        dev = db().execute("SELECT COUNT(*), MAX(last_seen) FROM devices WHERE user_id = ?", (u["id"],)).fetchone()
+        u.update(ent=e, devices=dev[0], last_seen=dev[1])
+        out.append(u)
+    return out
+
+
+def stats():
+    c = db()
+    one = lambda sql, *a: c.execute(sql, a).fetchone()[0]  # noqa: E731
+    return {"users": one("SELECT COUNT(*) FROM users"),
+            "paid": one("SELECT COUNT(*) FROM users WHERE plan IN ('starter','pro') AND plan_status != 'canceled'"),
+            "full": one("SELECT COUNT(*) FROM users WHERE access = 'full'"),
+            "blocked": one("SELECT COUNT(*) FROM users WHERE access = 'blocked'"),
+            "admins": one("SELECT COUNT(*) FROM users WHERE is_admin = 1"),
+            "new_7d": one("SELECT COUNT(*) FROM users WHERE created > ?", time.time() - 7 * DAY)}
+
+
+def _admins_left(excluding):
+    return db().execute("SELECT COUNT(*) FROM users WHERE is_admin = 1 AND id != ?", (excluding,)).fetchone()[0]
+
+
+def sign_out_everywhere(uid):
+    """Ends every website session and Windows app sign-in of the user."""
+    with _write, db() as con:
+        con.execute("UPDATE users SET session_ver = session_ver + 1 WHERE id = ?", (uid,))
+        con.execute("DELETE FROM devices WHERE user_id = ?", (uid,))
+
+
+def set_access(admin, uid, access):
+    """'' (by plan), 'full' (everything, no limits, no payment) or 'blocked' (signed out, can't sign in)."""
+    user = get(uid)
+    if not user or access not in ACCESS:
+        raise ValueError("Unknown user or access level.")
+    if user["id"] == admin["id"] and access == "blocked":
+        raise ValueError("You can't block your own account.")
+    with _write, db() as con:
+        con.execute("UPDATE users SET access = ? WHERE id = ?", (access, uid))
+    if access == "blocked":
+        sign_out_everywhere(uid)
+    log_action(admin, user, "access", ACCESS[access])
+
+
+def set_admin(admin, uid, on):
+    user = get(uid)
+    if not user:
+        raise ValueError("Unknown user.")
+    if not on and _admins_left(uid) == 0:
+        raise ValueError("There has to be at least one developer account.")
+    if not on and user["id"] == admin["id"]:
+        raise ValueError("You can't remove your own developer rights.")
+    with _write, db() as con:
+        con.execute("UPDATE users SET is_admin = ? WHERE id = ?", (1 if on else 0, uid))
+    log_action(admin, user, "developer", "on" if on else "off")
+
+
+def give_plan(admin, uid, plan, days=None):
+    """Put the user on `plan` without payment (for `days`, or until changed). 'free' restarts nothing."""
+    user = get(uid)
+    if not user or plan not in PLANS:
+        raise ValueError("Unknown user or plan.")
+    if plan == "free":
+        update(uid, plan="free", plan_status="trialing")
+    else:
+        ends = time.time() + int(days) * DAY if days else None
+        update(uid, plan=plan, plan_status="canceled" if ends else "active", period_ends=ends)
+    log_action(admin, user, "plan", PLANS[plan]["name"] + (f" for {int(days)} days" if days and plan != "free" else ""))
+
+
+def extend_trial(admin, uid, days):
+    user = get(uid)
+    if not user:
+        raise ValueError("Unknown user.")
+    days = max(1, min(365, int(days)))
+    start = max(time.time(), user["trial_ends"] or 0)
+    with _write, db() as con:
+        con.execute("UPDATE users SET trial_ends = ? WHERE id = ?", (start + days * DAY, uid))
+        con.execute("DELETE FROM usage WHERE user_id = ? AND period = 'trial'", (uid,))
+    log_action(admin, user, "trial", f"+{days} days, trial clips reset")
+
+
+def cancel_subscription(admin, uid, now=True):
+    """Cancel the user's paid plan: right away (back to Free) or at the end of the paid period.
+    With Stripe the subscription is cancelled there too, so they aren't charged again."""
+    user = get(uid)
+    if not user:
+        raise ValueError("Unknown user.")
+    if user["plan"] not in PAID and not user.get("stripe_sub"):
+        raise ValueError("This user has no subscription.")
+    sub = user.get("stripe_sub")
+    if sub and STRIPE_KEY:
+        if now:
+            stripe("DELETE", f"subscriptions/{urllib.parse.quote(sub)}")
+        else:
+            stripe("POST", f"subscriptions/{urllib.parse.quote(sub)}", {"cancel_at_period_end": True})
+    if now:
+        update(uid, plan="free", plan_status="canceled", period_ends=time.time(), stripe_sub=None)
+    else:
+        update(uid, plan_status="canceled", period_ends=user["period_ends"] or time.time() + 30 * DAY)
+    log_action(admin, user, "subscription", "cancelled now" if now else "cancels at period end"
+               + (" (Stripe)" if sub and STRIPE_KEY else ""))
+
+
+def admin_delete_user(admin, uid):
+    user = get(uid)
+    if not user:
+        raise ValueError("Unknown user.")
+    if user["id"] == admin["id"]:
+        raise ValueError("Delete your own account from the Account page.")
+    if user["is_admin"] and _admins_left(uid) == 0:
+        raise ValueError("There has to be at least one developer account.")
+    if user.get("stripe_sub") and STRIPE_KEY and user["plan_status"] != "canceled":
+        stripe("DELETE", f"subscriptions/{urllib.parse.quote(user['stripe_sub'])}")
+    delete_user(uid)
+    log_action(admin, user, "deleted", "account and usage removed")
+
+
+def set_dev_note(admin, uid, note):
+    user = get(uid)
+    if not user:
+        raise ValueError("Unknown user.")
+    with _write, db() as con:
+        con.execute("UPDATE users SET dev_note = ? WHERE id = ?", (" ".join(str(note or "").split())[:200], uid))

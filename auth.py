@@ -62,8 +62,8 @@ def secret_key():
 def current_user():
     if "user" not in g:
         u = accounts.get(session.get("uid")) if session.get("uid") else None
-        if u and session.get("sv") != u["session_ver"]:
-            u = None                          # password changed since this session started
+        if u and (session.get("sv") != u["session_ver"] or accounts.is_blocked(u)):
+            u = None                          # password changed since this session started, or blocked
         g.user = u
     return g.user
 
@@ -173,6 +173,8 @@ def init_app(app):
         PERMANENT_SESSION_LIFETIME=timedelta(days=30),
     )
     app.register_blueprint(bp)
+    import dev_routes                         # developer mode: admins manage users (/dev)
+    app.register_blueprint(dev_routes.bp)
 
     @app.before_request
     def require_login():
@@ -245,10 +247,13 @@ def login():
             error = "Too many attempts. Wait 15 minutes and try again."
         else:
             user = accounts.authenticate(email, request.form.get("password"))
-            if user:
+            if user and accounts.is_blocked(user):
+                error = accounts.BLOCKED_MSG
+            elif user:
                 login_session(user)
                 return redirect(nxt)
-            error = "That email and password don't match an account."
+            else:
+                error = "That email and password don't match an account."
     return render_template("auth.html", mode="login", error=error, email=email, next=nxt), (401 if error else 200)
 
 

@@ -63,7 +63,8 @@ def session_info():
     ent = auth.ent() or {}
     return jsonify({
         "csrf": auth.csrf_token(), "desktop": bool(DESKTOP),
-        "user": {"name": user.get("name") or (user.get("email") or "").split("@")[0], "email": user.get("email")},
+        "user": {"name": user.get("name") or (user.get("email") or "").split("@")[0], "email": user.get("email"),
+                 "developer": bool(user.get("is_admin"))},
         "plan": {"name": ent.get("name"), "left": ent.get("left"), "limit": ent.get("limit"),
                  "can_create": bool(ent.get("can_create", True)), "reason": ent.get("reason")},
         "llm": ai_status()["provider"],

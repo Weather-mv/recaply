@@ -338,3 +338,53 @@
 /* the phone preview is a generic video frame now: no crosshair */
 .phone-in { background: linear-gradient(180deg, #1c2f55 0%, #2d3f66 45%, #3d3350 100%); }
 .phone-in::before { display: none; }
+
+/* ---------- developer mode (/dev) ---------- */
+.acct.dev { max-width: 1180px; }
+.dev-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.dev-stat { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); }
+.dev-stat:hover { color: var(--text); box-shadow: var(--shadow), inset 0 0 0 1px rgb(var(--accent-rgb) / .5); }
+.dev-stat.on { box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); }
+.dev-stat b { font-size: 28px; font-family: var(--head); line-height: 1.1; }
+.dev-stat span { color: var(--muted); font-size: 14px; }
+.dev-search { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.dev-search input { flex: 1 1 260px; }
+.dev-search select { flex: 0 0 190px; }
+.dev .demo-note { margin: 0 0 18px; }
+.dev-list { display: grid; gap: 14px; margin-bottom: 24px; }
+.dev-empty { color: var(--muted); }
+.dev-user { padding: 22px 24px; }
+.dev-user.blocked { box-shadow: var(--shadow), inset 0 0 0 1px rgb(var(--danger-rgb) / .35); }
+.dev-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+.dev-who { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.dev-who > div { display: flex; flex-direction: column; min-width: 0; }
+.dev-who b { font-size: 16.5px; }
+.dev-who span { color: var(--muted); font-size: 14.5px; overflow-wrap: anywhere; }
+.dev-av { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; font-weight: 800;
+  background: var(--grad-d); color: var(--on-accent); }
+.dev-you { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--fill-2); color: var(--muted); margin-left: 4px; }
+.dev-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dev .chip-st { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: var(--fill-2); }
+.dev .chip-st.ok { background: rgb(18 183 106 / .14); color: var(--ok); }
+.dev .chip-st.warn { background: rgb(var(--hot-rgb) / .16); color: var(--text); }
+.dev .chip-st.bad { background: rgb(var(--danger-rgb) / .14); color: var(--danger); }
+.dev .chip-st.acc { background: rgb(var(--accent-rgb) / .16); color: var(--text); box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / .5); }
+.dev-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; margin: 16px 0 0; }
+.dev-facts dt { color: var(--muted); font-size: 13.5px; }
+.dev-facts dd { margin: 2px 0 0; font-weight: 600; font-size: 15px; }
+.dev-note { margin: 12px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--fill); font-size: 14.5px; }
+.dev-manage { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.dev-manage summary { cursor: pointer; font-weight: 700; color: var(--accent); width: max-content; list-style: none; }
+.dev-manage summary::-webkit-details-marker { display: none; }
+.dev-manage summary::after { content: " ▾"; }
+.dev-manage[open] summary::after { content: " ▴"; }
+.dev-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+.dev-actions form, .dev-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 14px; border-radius: 16px; background: var(--fill); }
+.dev-actions label { display: flex; flex-direction: column; gap: 6px; flex: 1 1 160px; font-size: 14px; font-weight: 600; }
+.dev-actions small { flex-basis: 100%; color: var(--muted); font-size: 13.5px; }
+.dev-row form { padding: 0; background: none; }
+.dev-delete { grid-column: 1 / -1; box-shadow: inset 0 0 0 1px rgb(var(--danger-rgb) / .3); }
+.dev-log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dev-log li { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14.5px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dev-log li:last-child { border-bottom: 0; }
+.dev-log time { color: var(--muted); min-width: 170px; }

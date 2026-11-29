@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Developer · Kinoflow</title>
+{% include "_theme.html" %}
+<link rel="stylesheet" href="/static/css/site.css?v={{ asset_ver }}">
+</head>
+<body>
+<div class="glow"></div>
+{% set active = 'dev' %}{% include "_nav.html" %}
+<main class="acct dev">
+  <h1 class="rise">Developer mode</h1>
+  <p class="sub rise d1">Every account on this server. Give full access, change or cancel plans, block or delete users. Every change is logged below.</p>
+
+  <div class="dev-stats rise d2">
+    {% for key, label in [('users', 'Users'), ('paid', 'Paying'), ('full', 'Full access'), ('blocked', 'Blocked'), ('admins', 'Developers'), ('new_7d', 'New this week')] %}
+    <a class="dev-stat{{ ' on' if f == key }}" href="{{ url_for('dev.dev_home', f=key if key in ('paid', 'full', 'blocked') else ('admin' if key == 'admins' else None)) }}"><b>{{ stats[key] }}</b><span>{{ label }}</span></a>
+    {% endfor %}
+  </div>
+
+  <form class="dev-search rise d2" method="get" action="{{ url_for('dev.dev_home') }}">
+    <input class="field" type="search" name="q" value="{{ q }}" placeholder="Search by email or name" aria-label="Search users">
+    <select class="field" name="f" aria-label="Filter">
+      {% for key, label in [('', 'Everyone'), ('paid', 'Paying'), ('trial', 'On the trial'), ('full', 'Full access'), ('blocked', 'Blocked'), ('admin', 'Developers')] %}
+      <option value="{{ key }}"{{ ' selected' if f == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn sm" type="submit">Search</button>
+    {% if q or f %}<a class="btn sm ghost" href="{{ url_for('dev.dev_home') }}">Clear</a>{% endif %}
+  </form>
+  {% if not stripe_on %}<p class="demo-note">Stripe isn't set up on this server, so cancelling a subscription only changes the plan here. With STRIPE_SECRET_KEY set, it is cancelled in Stripe too, so the user isn't charged again.</p>{% endif %}
+
+  <section class="dev-list rise d3" aria-label="Users">
+    {% if not users %}<p class="dev-empty">No users match.</p>{% endif %}
+    {% for u in users %}
+    {% set me = u.id == user.id %}
+    {% set back = request.full_path.rstrip('?') %}
+    <article class="panel-card dev-user{{ ' blocked' if u.access == 'blocked' }}" id="u{{ u.id }}">
+      <div class="dev-head">
+        <div class="dev-who">
+          <span class="dev-av">{{ (u.name or u.email)[:1]|upper }}</span>
+          <div>
+            <b>{{ u.name or u.email.split('@')[0] }}{% if me %} <span class="dev-you">you</span>{% endif %}</b>
+            <span>{{ u.email }}</span>
+          </div>
+        </div>
+        <div class="dev-chips">
+          <span class="chip-st">{{ u.ent.name }}</span>
+          {% if u.access == 'full' %}<span class="chip-st ok">Full access</span>{% endif %}
+          {% if u.access == 'blocked' %}<span class="chip-st bad">Blocked</span>{% endif %}
+          {% if u.is_admin %}<span class="chip-st acc">Developer</span>{% endif %}
+          {% if u.plan in ('starter', 'pro') and u.plan_status == 'canceled' %}<span class="chip-st warn">Ends {{ date(u.period_ends) }}</span>
+          {% elif u.plan in ('starter', 'pro') %}<span class="chip-st ok">{{ 'Paid' if u.stripe_sub else 'Given' }} · {{ u.plan_status }}</span>
+          {% elif u.ent.plan == 'free' %}<span class="chip-st{{ ' warn' if not u.ent.can_create }}">{{ u.ent.trial_days_left }} trial day{{ '' if u.ent.trial_days_left == 1 else 's' }} left</span>{% endif %}
+        </div>
+      </div>
+      <dl class="dev-facts">
+        <div><dt>Clips {{ 'in trial' if u.ent.plan == 'free' else 'this month' }}</dt><dd>{{ u.ent.used }}{% if u.ent.limit is not none %} / {{ u.ent.limit }}{% else %} · unlimited{% endif %}</dd></div>
+        <div><dt>Joined</dt><dd>{{ date(u.created) }}</dd></div>
+        <div><dt>Windows app</dt><dd>{{ u.devices }} PC{{ '' if u.devices == 1 else 's' }} · {{ ago(u.last_seen) }}</dd></div>
+        <div><dt>Stripe</dt><dd>{{ 'Subscribed' if u.stripe_sub else ('Customer' if u.stripe_customer else 'No') }}</dd></div>
+      </dl>
+      {% if u.dev_note %}<p class="dev-note">{{ u.dev_note }}</p>{% endif %}
+
+      <details class="dev-manage">
+        <summary>Manage</summary>
+        <div class="dev-actions">
+          <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='access') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+            <label>Access
+              <select class="field" name="access">
+                {% for key, label in access_names.items() %}<option value="{{ key }}"{{ ' selected' if (u.access or '') == key }}{{ ' disabled' if me and key == 'blocked' }}>{{ label }}</option>{% endfor %}
+              </select></label>
+            <button class="btn sm" type="submit">Set access</button>
+            <small>Full access: every feature, unlimited, no payment. Blocked: signed out everywhere and can't sign in.</small>
+          </form>
+
+          <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='plan') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+            <label>Give a plan
+              <select class="field" name="plan">{% for key, p in plans.items() %}<option value="{{ key }}"{{ ' selected' if u.plan == key }}>{{ p.name }}</option>{% endfor %}</select></label>
+            <label>For
+              <select class="field" name="days"><option value="">Until changed</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label>
+            <button class="btn sm ghost" type="submit">Give plan</button>
+            <small>No payment is taken. A timed plan drops back to Free when it ends.</small>
+          </form>
+
+          <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='trial') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+            <label>Extend the trial
+              <select class="field" name="days"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
+            <button class="btn sm ghost" type="submit">Extend</button>
+            <small>Also resets the 5 trial clips.</small>
+          </form>
+
+          {% if u.plan in ('starter', 'pro') or u.stripe_sub %}
+          <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='cancel') }}" onsubmit='return confirm({{ ("Cancel the subscription of " ~ u.email ~ "?")|tojson }})'>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+            <label>Cancel the subscription
+              <select class="field" name="when"><option value="now">Now: back to Free today</option><option value="period_end">At the end of the paid period</option></select></label>
+            <button class="btn sm danger" type="submit">Cancel subscription</button>
+            <small>{{ 'Cancelled in Stripe too, so they are not charged again. No refund is made.' if stripe_on and u.stripe_sub else 'Changes the plan on this server.' }}</small>
+          </form>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='note') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+            <label>Private note<input class="field" name="note" maxlength="200" value="{{ u.dev_note }}" placeholder="Only developers see this"></label>
+            <button class="btn sm ghost" type="submit">Save note</button>
+          </form>
+
+          <div class="dev-row">
+            <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='signout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+              <button class="btn sm ghost" type="submit">Sign out everywhere</button>
+            </form>
+            {% if not me %}
+            <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='developer') }}" onsubmit='return confirm({{ (("Remove developer rights from " ~ u.email ~ "?") if u.is_admin else ("Make " ~ u.email ~ " a developer? They will see every user and can change them.")) | tojson }})'>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+              <input type="hidden" name="on" value="{{ '0' if u.is_admin else '1' }}">
+              <button class="btn sm ghost" type="submit">{{ 'Remove developer rights' if u.is_admin else 'Make developer' }}</button>
+            </form>
+            {% endif %}
+          </div>
+
+          {% if not me %}
+          <form class="dev-delete" method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='delete') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ url_for('dev.dev_home') }}">
+            <label>Delete this account: type <b>{{ u.email }}</b> to confirm
+              <input class="field" name="confirm" autocomplete="off" required></label>
+            <button class="btn sm danger" type="submit">Delete account</button>
+            <small>Removes the account, its usage and sign-ins{{ ', and cancels its Stripe subscription' if stripe_on and u.stripe_sub }}. Can't be undone.</small>
+          </form>
+          {% endif %}
+        </div>
+      </details>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="panel-card rise d4 dev-log" aria-label="Action log">
+    <h2>Action log</h2><p>The last 60 changes made here.</p>
+    {% if not log %}<p class="dev-empty">Nothing yet.</p>{% else %}
+    <ul>{% for e in log %}
+      <li><time>{{ date(e.at) }} {{ ago(e.at) }}</time><span><b>{{ e.admin_email }}</b> · {{ e.action }}{% if e.detail %}: {{ e.detail }}{% endif %} · <b>{{ e.target_email }}</b></span></li>
+    {% endfor %}</ul>{% endif %}
+  </section>
+</main>
+</body>
+</html>

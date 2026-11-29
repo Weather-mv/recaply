@@ -69,6 +69,8 @@ def api_login():
     user = accounts.authenticate(email, b.get("password"))
     if not user:
         return jsonify({"error": "That email and password don't match an account."}), 401
+    if accounts.is_blocked(user):
+        return jsonify({"error": accounts.BLOCKED_MSG}), 403
     return _signed_in(user, b.get("device"))
 
 

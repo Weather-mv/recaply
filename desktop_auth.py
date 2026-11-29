@@ -472,6 +472,16 @@ def account():
     return _back()
 
 
+@bp.route("/dev")
+def developer():
+    """Developer mode lives where the accounts are: the website. Open it there, signed in."""
+    if _in_web_tab():
+        return redirect(f"{CLOUD_URL}/dev")
+    _open_website("/dev")
+    flash("Developer mode opened in your browser.", "ok")
+    return _back()
+
+
 @bp.route("/api/plan")
 def plan_status():
     """The current plan (re-checked now). The pages call this when the window gets focus."""

@@ -196,7 +196,7 @@ export interface Capabilities {
 export interface Session {
   csrf: string;
   desktop: boolean;
-  user: { name: string; email: string | null };
+  user: { name: string; email: string | null; developer?: boolean };
   plan: { name?: string; left?: number | null; limit?: number | null; can_create: boolean; reason?: string | null };
   llm: string;
   profiles: { key: string; label: string; kind: string; hidden: boolean }[];
