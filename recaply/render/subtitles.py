@@ -51,6 +51,11 @@ PRESETS: dict[str, dict] = {
     "punch": {"label": "Punch", "per": 2, "size": 96, "upper": True, "color": "#ffffff", "hi": "#ffffff",
               "hi_mode": "box", "hi_bg": "#ff3d6e", "stroke": "#000000", "stroke_w": 6, "bg": "#000000",
               "bg_op": 0, "pop": True},
+    # measured on the reference reels (GTA / streamer clips): two words at a time, big white capitals with a
+    # heavy outline, the spoken word in green and keywords in yellow, popping in with a bounce
+    "viral": {"label": "Viral", "per": 2, "size": 94, "upper": True, "color": "#ffffff", "hi": "#3dff8a",
+              "hi_mode": "color", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 9, "bg": "#000000",
+              "bg_op": 0, "pop": True, "motion": "bounce", "kw": "#ffe14d"},
     "marker": {"label": "Marker", "per": 3, "size": 78, "upper": False, "color": "#111111", "hi": "#111111",
                "hi_mode": "box", "hi_bg": "#ffe14d", "stroke": "#ffffff", "stroke_w": 0, "bg": "#ffffff",
                "bg_op": 0.92, "pop": True},
@@ -198,7 +203,7 @@ def captions_layer(words: list[dict], preset: str, fmt: str, layout: str, W: int
         "size": int(round(size)), "color": st["color"], "hi": st["hi"], "hi_bg": st["hi_bg"],
         "hi_mode": st["hi_mode"], "stroke": st["stroke"], "stroke_w": round(st["stroke_w"] * scale, 2),
         "bg": st["bg"], "bg_op": st["bg_op"], "upper": st["upper"], "pop": st["pop"], "per": st["per"],
-        "preset": preset if preset in PRESETS else "bold", "kw": KEYWORD_COLOR,
+        "preset": preset if preset in PRESETS else "bold", "kw": st.get("kw", KEYWORD_COLOR),
         "motion": st.get("motion", "none"),
         "chunks": build_chunks(marked, st["per"], emoji),
     }
@@ -255,7 +260,7 @@ def context_layer(text: str, fmt: str, W: int, H: int, duration: float = CONTEXT
 
 
 def hook_layer(text: str, fmt: str, W: int, H: int, accent: str = "#0865ff", duration: float = 3.0,
-               font: str | None = None, start: float = 0.0) -> dict | None:
+               font: str | None = None, start: float = 0.0, color: str = "#ffffff") -> dict | None:
     """On-screen hook for the first seconds: bold text on a coloured box near the top (inside the safe zone)."""
     text = " ".join((text or "").split())[:90]
     if not text:
@@ -271,9 +276,28 @@ def hook_layer(text: str, fmt: str, W: int, H: int, accent: str = "#0865ff", dur
         "x": round((W - w) / 2, 2), "y": round(top, 2), "w": round(w, 2), "h": round(h, 2), "rot": 0,
         "start": round(start, 2), "end": round(start + duration, 2), "kf": {},
         "anim_in": {"type": "pop", "dur": 0.35}, "anim_out": {"type": "fade", "dur": 0.3},
-        "text": text, "size": size, "color": "#ffffff", "stroke": "#000000", "stroke_w": 0,
+        "text": text, "size": size, "color": color, "stroke": "#000000", "stroke_w": 0,
         "bg": accent, "bg_op": 0.95, "align": "center", "lines": lines,
     }
     if font:
         L["font"] = font
+    return L
+
+
+def banner_layer(text: str, fmt: str, W: int, H: int, duration: float, font: str | None = None) -> dict | None:
+    """The reference reels' title banner: the hook on a white box, black text, held for the whole short."""
+    L = hook_layer(text, fmt, W, H, accent="#ffffff", duration=duration, font=font, color="#111111")
+    if not L:
+        return None
+    # at most 80% of the width: a 1.16x punch-in (recaply.render.fx) shows 86%, so the box never gets cut off
+    size = int(round(L["size"] * 0.9))
+    measure = editor._font(size).getlength
+    pad = 2 * size * editor.TEXT_PAD
+    w = min(W * 0.8, measure(L["text"]) + pad + size * 0.5)
+    lines = editor.wrap_text(L["text"], w - pad, measure)[:3]
+    h = len(lines) * size * editor.LINE_H + pad
+    L.update({"id": "banner", "name": "Title banner", "anim_in": {"type": "fade", "dur": 0.2},
+              "anim_out": {"type": "none", "dur": 0.3}, "size": size, "lines": lines,
+              "x": round((W - w) / 2, 2), "w": round(w, 2), "h": round(h, 2),
+              "y": round(H * (0.08 if fmt in ("9:16", "4:5") else 0.05), 2)})
     return L

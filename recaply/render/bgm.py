@@ -6,8 +6,12 @@ A short can use one by name, or "auto" to pick one per clip. The track is looped
 ffmpeg's `sidechaincompress` lowers it while somebody is talking (the voice drives the compressor), then
 brings it back up in the pauses, so the voice always stays on top.
 
-    tracks()                                   # [{"name", "size_mb"}], for the UI
-    path = pick("auto", clip_id)               # a track path or None
+Tracks can be sorted by mood in sub-folders (`assets/bgm/hype/`, `assets/bgm/phonk/`, ...): the clip
+agent picks "mood:hype" for gaming clips. Pixabay Music is a good free source (its licence allows use in
+social videos); TikTok / Reels "trending sounds" ripped from the apps are not, they get muted or claimed.
+
+    tracks()                                   # [{"name", "size_mb", "mood"}], for the UI
+    path = pick("auto", clip_id)               # a track path or None ("mood:hype" = one from that folder)
     mix(video, dst, path, level=0.3)           # video copied untouched, audio = voice + ducked music
 """
 
@@ -27,13 +31,37 @@ def bgm_dir() -> str:
     return os.environ.get("RECAPLY_BGM_DIR") or os.path.join(BASE_DIR, "assets", "bgm")
 
 
-def tracks() -> list[dict]:
-    d = bgm_dir()
+MOODS = ("hype", "phonk", "funny", "chill", "dramatic", "sad")
+
+
+def _files(d: str) -> list[str]:
     try:
-        names = sorted(n for n in os.listdir(d) if n.lower().endswith(EXTS) and os.path.isfile(os.path.join(d, n)))
+        return sorted(n for n in os.listdir(d) if n.lower().endswith(EXTS) and os.path.isfile(os.path.join(d, n)))
     except OSError:
         return []
-    return [{"name": n, "size_mb": round(os.path.getsize(os.path.join(d, n)) / 1e6, 1)} for n in names]
+
+
+def tracks() -> list[dict]:
+    """Every track: the top folder's as "name.mp3", a mood folder's as "hype/name.mp3"."""
+    d = bgm_dir()
+    out = [{"name": n, "mood": "", "size_mb": round(os.path.getsize(os.path.join(d, n)) / 1e6, 1)} for n in _files(d)]
+    try:
+        subs = sorted(x for x in os.listdir(d) if os.path.isdir(os.path.join(d, x)))
+    except OSError:
+        subs = []
+    for m in subs:
+        for n in _files(os.path.join(d, m)):
+            out.append({"name": f"{m}/{n}", "mood": m, "size_mb": round(os.path.getsize(os.path.join(d, m, n)) / 1e6, 1)})
+    return out
+
+
+def moods() -> dict[str, int]:
+    """Mood folder -> number of tracks in it."""
+    out: dict[str, int] = {}
+    for t in tracks():
+        if t["mood"]:
+            out[t["mood"]] = out.get(t["mood"], 0) + 1
+    return out
 
 
 def pick(choice: str, clip_id: int = 0) -> str | None:
@@ -41,15 +69,43 @@ def pick(choice: str, clip_id: int = 0) -> str | None:
     choice = (choice or "").strip()
     if not choice or choice.lower() == "none":
         return None
-    names = [t["name"] for t in tracks()]
+    all_tracks = tracks()
+    names = [t["name"] for t in all_tracks]
     if not names:
         return None
+    if choice.lower().startswith("mood:"):
+        mood = choice.split(":", 1)[1].strip().lower()
+        pool = [t["name"] for t in all_tracks if t["mood"].lower() == mood] or names    # no such mood: any track
+        return _path(pool[int(clip_id) % len(pool)])
     if choice.lower() == "auto":
-        return os.path.join(bgm_dir(), names[int(clip_id) % len(names)])
-    return os.path.join(bgm_dir(), choice) if choice in names else None
+        return _path(names[int(clip_id) % len(names)])
+    return _path(choice) if choice in names else None
 
 
-def mix(video: str, dst: str, track: str, level: float = DEFAULT_LEVEL, has_audio: bool = True) -> None:
+def _path(name: str) -> str:
+    return os.path.join(bgm_dir(), *name.split("/"))
+
+
+def drop_offset(track: str, need: float) -> float:
+    """Where to start the track so the short gets its energetic part (the loudest stretch), not a slow intro."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", track, "-vn", "-ac", "1", "-ar", "4000",
+                          "-t", "240", "-f", "s16le", "pipe:1"], capture_output=True, timeout=120).stdout
+    a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+    sr = 4000
+    total = len(a) / sr
+    if total < need + 4:
+        return 0.0
+    sec = np.sqrt((a[: int(total) * sr].reshape(-1, sr) ** 2).mean(axis=1) + 1e-12)
+    win = max(1, int(min(need, 20)))
+    run = np.convolve(sec, np.ones(win) / win, mode="valid")
+    last = max(0, int(total - need) - 1)
+    best = int(np.argmax(run[: last + 1])) if last > 0 else 0
+    return float(max(0, best - 1))                      # a second of lead-in before the drop
+
+
+def mix(video: str, dst: str, track: str, level: float = DEFAULT_LEVEL, has_audio: bool = True,
+        start: float = 0.0) -> None:
     """Write `dst`: the video's picture copied as is and its sound mixed with `track` looped and ducked under speech."""
     from recaply.ingest.audio import media_duration
     dur = media_duration(video)
@@ -66,7 +122,8 @@ def mix(video: str, dst: str, track: str, level: float = DEFAULT_LEVEL, has_audi
     else:                                  # nothing to duck for: the music alone, a little quieter
         graph = f"{music},volume=0.8,afade=t=in:d=0.5,afade=t=out:st={max(0.0, dur - fade):.2f}:d={fade:.2f}[a]"
     tmp = dst + ".part.mp4"
-    cmd = ["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", video, "-stream_loop", "-1", "-i", track,
+    seek = ["-ss", f"{start:.2f}"] if start > 0 else []
+    cmd = ["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", video, "-stream_loop", "-1", *seek, "-i", track,
            "-filter_complex", graph, "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
            "-t", f"{dur:.3f}", "-movflags", "+faststart", tmp]
     r = subprocess.run(cmd, capture_output=True, text=True)

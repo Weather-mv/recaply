@@ -46,6 +46,20 @@ OPEN_WORLD = register(Profile(
     vocab="GTA, Los Santos, Vice City, Leonida, Lucia, Jason, roleplay, NoPixel",
     clip_min=20, clip_max=75, clip_target=40, window_pre=45, window_post=25, reframe="split"))
 
+GTA6 = register(Profile(
+    key="gta6", label="GTA 6 (streams and reactions)", kind="gaming",
+    brief=("A GTA 6 stream, gameplay or reaction video. Great clips are chaotic or funny moments "
+           "(ragdolls, crashes, police chases, getting busted or wasted, NPCs doing something absurd), "
+           "the streamer's loud reactions to them, and short dialogue exchanges with a punchline. The "
+           "clip must start right before the chaos and end on the payoff or the reaction to it. "
+           "Keep it between 15 and 40 seconds."),
+    weights={"chat_rate": 0.26, "audio_energy": 0.2, "shout_laugh": 0.2, "transcript": 0.24, "motion": 0.1},
+    keywords=HYPE + ("cops", "police", "chase", "busted", "wasted", "wanted", "five star", "5 star", "crash",
+                     "car", "heist", "rob", "bank", "run", "jump", "gta", "gta 6", "bro what", "nah"),
+    vocab=("GTA 6, GTA VI, Grand Theft Auto, Rockstar, Leonida, Vice City, Lucia, Jason, Port Gellhorn, "
+           "Ambrosia, Grassrivers, Kelly County, Leonida Keys, Mount Kalaga, wanted level, busted, wasted"),
+    clip_min=15, clip_max=40, clip_target=28, window_pre=30, window_post=18, reframe="split"))
+
 IRL = register(Profile(
     key="irl", label="IRL / variety / just chatting", kind="irl",
     brief=("An IRL, variety or just-chatting stream. Great clips are funny or awkward moments, "

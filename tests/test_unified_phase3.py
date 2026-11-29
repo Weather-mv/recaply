@@ -287,7 +287,7 @@ def test_capabilities_list_the_new_captions_and_music(client, tmp_path, monkeypa
     caps = client.get("/api/studio/capabilities").get_json()
     keys = {c["key"] for c in caps["captions"]}
     assert {"bold_yellow", "minimal_white", "neon"} <= keys
-    assert caps["music"] == [{"name": "calm.mp3", "size_mb": 0.0}]
+    assert caps["music"] == [{"name": "calm.mp3", "mood": "", "size_mb": 0.0}]
 
 
 def test_shorts_route_validates_and_stores_trim(client):

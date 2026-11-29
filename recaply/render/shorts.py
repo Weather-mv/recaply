@@ -42,6 +42,10 @@ class ShortOptions:
     teaser: bool = False              # a 3 s cinematic cold open in front of the short (the studio turns it on)
     bgm: str = ""                     # "" none | "auto" | a file name in assets/bgm
     bgm_level: float = 0.32           # music level before ducking under speech
+    fx: str = ""                      # "" none | a recaply.render.fx.STYLES key: punch zooms, flashes, shake, SFX
+    sfx: bool = True                  # sound effects on the fx hits
+    banner: bool = False              # the hook as a title banner held for the whole short (white box)
+    loudness: bool = False            # normalise to -14 LUFS (what TikTok / Reels / Shorts play at)
     caption_edits: list = field(default_factory=list)
     caption_style: dict = field(default_factory=dict)  # the Captions panel's overrides (subtitles.clean_style)  # [{"t": source seconds of the word's start, "w": new text}]
 
@@ -63,12 +67,14 @@ class ShortOptions:
         o.cam_box = cam["cam"] if cam else None
         if raw.get("captions") in (*subtitles.PRESETS, "none", "brand"):
             o.captions = raw["captions"]
-        for k in ("hook", "context", "emoji", "tighten", "use_brand", "broll", "teaser"):
+        from recaply.render import fx as fx_mod
+        o.fx = raw.get("fx") if raw.get("fx") in fx_mod.STYLES else ""
+        for k in ("hook", "context", "emoji", "tighten", "use_brand", "broll", "teaser", "banner", "loudness", "sfx"):
             if k in raw:
                 setattr(o, k, bool(raw[k]))
         from recaply.render import bgm as bgm_mod
         choice = str(raw.get("bgm") or "").strip()
-        if choice.lower() in ("auto", "none", "") or choice in {t["name"] for t in bgm_mod.tracks()}:
+        if choice.lower() in ("auto", "none", "") or choice.lower().startswith("mood:")                 or choice in {t["name"] for t in bgm_mod.tracks()}:
             o.bgm = "" if choice.lower() == "none" else choice
         try:
             o.bgm_level = min(0.8, max(0.05, float(raw.get("bgm_level", o.bgm_level))))
@@ -279,7 +285,12 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
         ctx = subtitles.context_layer(stakes, fmt, W, H, font=staged.get("font"))
     if ctx:
         layers.append(ctx)
-    if opts.hook and clip.get("hook"):
+    banner_text = (clip.get("hook") or clip.get("title") or "") if opts.banner else ""
+    if banner_text:
+        bn = subtitles.banner_layer(banner_text, fmt, W, H, duration=meta["duration"], font=staged.get("font"))
+        if bn:
+            layers.append(bn)
+    elif opts.hook and clip.get("hook"):
         hk = subtitles.hook_layer(clip["hook"], fmt, W, H, accent=kit.accent, font=staged.get("font"),
                                   start=subtitles.CONTEXT_SEC if ctx else 0.0)
         if hk:
@@ -300,6 +311,19 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
     enc = editor.render(source, body, doc, meta, assets,
                         progress=lambda f, s=None: report(0.15 + 0.8 * f, s or "Rendering"),
                         watermark=watermark)
+    # 4b. the clipping edit: punch-ins, flashes and sound effects on the short's own beats
+    fx_events: list = []
+    if opts.fx:
+        from recaply.render import fx as fx_mod
+        report(0.95, "Adding zooms, flashes and sound effects")
+        try:
+            fx_plan = fx_mod.plan_events(words, editor.probe(body)["duration"], fx_mod.audio_peaks(body), opts.fx,
+                                      emphasis=tuple(clip.get("emphasis") or ()), keywords=tuple(keywords), seed=cid)
+            fx_mod.apply(body, body + ".fx.mp4", fx_plan, opts.fx, sound=opts.sfx)
+            os.replace(body + ".fx.mp4", body)
+            fx_events = fx_plan.as_list()
+        except Exception as e:  # noqa: BLE001 — the short is still made, without the effects
+            notes.append(f"effects skipped: {str(e)[:140]}")
     # 5. teaser in front, music under everything
     teaser_used, bgm_used = False, None
     if opts.teaser:
@@ -318,7 +342,12 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
         else:
             report(0.97, "Mixing the music")
             try:
-                bgm_mod.mix(body, body + ".music.mp4", track, opts.bgm_level, has_audio=bool(editor.probe(body)["audio"]))
+                bmeta = editor.probe(body)
+                try:
+                    drop = bgm_mod.drop_offset(track, bmeta["duration"]) if opts.fx else 0.0
+                except Exception:  # noqa: BLE001
+                    drop = 0.0
+                bgm_mod.mix(body, body + ".music.mp4", track, opts.bgm_level, has_audio=bool(bmeta["audio"]), start=drop)
                 os.replace(body + ".music.mp4", body)
                 bgm_used = os.path.basename(track)
             except Exception as e:  # noqa: BLE001
@@ -329,6 +358,11 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
             os.remove(body)
     if os.path.exists(body):
         os.replace(body, dst)
+    lufs = None
+    if opts.loudness:
+        from recaply.render import fx as fx_mod
+        report(0.99, "Setting the loudness")
+        lufs = fx_mod.loudness(dst)
     ass_name = None
     if cap_layer:                                   # the same karaoke captions as a subtitle file for other editors
         try:
@@ -347,4 +381,5 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
     return {"file": name, "edit_dir": os.path.relpath(edit_dir, out_dir).replace("\\", "/"),
             "layout": plan.strategy, "reason": plan.reason, "removed_sec": removed, "duration": round(dur, 2),
             "encoder": enc, "sec": round(time.time() - t_start, 1), "notes": notes, "format": fmt,
-            "export": preset["key"], "broll": broll_used, "ass": ass_name, "teaser": teaser_used, "music": bgm_used}
+            "export": preset["key"], "broll": broll_used, "ass": ass_name, "teaser": teaser_used, "music": bgm_used,
+            "fx": fx_events, "lufs": lufs}

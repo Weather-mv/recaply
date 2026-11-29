@@ -307,6 +307,31 @@ and can be retried by hand.
 .venv\Scripts\python -m recaply publish list        # run: uploads what is due, until Ctrl-C
 ```
 
+### Clip agent: a link in, reviewed viral-style shorts out
+
+**Studio → Clip Agent** runs the whole thing for one link: it analyses the video, keeps the best clips that
+fit your length range (15-40 s by default), edits them in the style measured from your reference reels,
+checks each one, and e-mails you when they're ready. Nothing is posted until you approve it.
+
+- **Content**: any profile; **GTA 6** (`gta6`) is the default: chaos, chases, busted / wasted moments and
+  reactions, with GTA 6 names fed to the transcriber.
+- **Viral style** (from the references): the hook held as a white title banner on top, two-word ALL-CAPS
+  captions with the spoken word in green and keywords in yellow, a punch-in zoom every ~2 s on emphasised
+  words and loud moments, colour flashes and a little shake on the biggest peaks, whoosh / impact sounds on
+  the hits, music from your library started at its drop and ducked under speech, loudness at -14 LUFS.
+  "Podcast punch" and "Clean" are calmer.
+- **Checks** before you see a clip: length in range, vertical, loudness, dead air, black frames, captions.
+  A failed check gets one automatic re-plan (trim, tighten, another layout); a second failure is flagged.
+- **Review**: approve, reject, or write a note ("less zoom, no music, cut the first 2 seconds", "different
+  song", "bigger captions"). The note changes that clip's settings and it re-renders. An approved clip opens
+  the Social composer to post or schedule it to your connected accounts.
+- **Music**: put tracks in `assets/bgm/<mood>/` (hype, phonk, funny, chill, dramatic, sad) or add them on the
+  page. Pixabay Music is free for social videos; trending TikTok / Reels sounds ripped from the apps are not
+  (they get muted or claimed), so add those inside the app when you post if you want them.
+- **E-mail**: set `RECAPLY_SMTP_USER` and a Gmail app password in `RECAPLY_SMTP_PASSWORD` (see `.env.example`).
+
+Only clip videos you own or have the creator's permission to repost: the page asks you to confirm it.
+
 ### Social hub: accounts, captions, thumbnails and a content calendar
 
 **Studio → Social** posts finished clips to **YouTube, LinkedIn, X and Instagram**:
