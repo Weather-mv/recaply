@@ -11,8 +11,11 @@ Render styles for the agent, measured from the reference reels (Drive folder, 20
     5     24 s    1080x1920  ~25       -14.1      one-word captions, yellow flash, zoom punches, flag sticker
 
 What they share: a title held on top for the whole reel, big outlined capitals in the middle with the
-spoken word coloured, a hit (punch-in or flash) every 1.5-3 s, and loud, upfront audio. That is the
-"viral" style below; "clean" is the same without the effects, for creators who want less.
+spoken word coloured, and loud, upfront audio. Looked at frame by frame, the edit is MOTIVATED: a framing is
+held for a whole sentence, the hard cut to a tight (sometimes tilted) shot comes on a strong line, the one
+big moment gets the flash / speed lines / shake / boom, colour washes follow the emotion (red, yellow, green),
+and quiet parts stay quiet (recaply.render.fx directs this). The "viral" style also opens with the big moment
+(cold open) as the hook. "clean" is the same without the effects, for creators who want less.
 """
 
 from __future__ import annotations
@@ -20,9 +23,9 @@ from __future__ import annotations
 VIRAL = {
     "export": "shorts", "layout": "auto", "captions": "viral", "hook": True, "banner": True, "context": False,
     "emoji": False, "tighten": True, "use_brand": True, "fx": "hype", "bgm": "mood:hype", "bgm_level": 0.18,
-    "loudness": True, "teaser": False, "broll": False,
+    "loudness": True, "teaser": False, "broll": False, "cold_open": True,
 }
-CLEAN = {**VIRAL, "fx": "", "captions": "bold_yellow", "bgm": "", "banner": True}
+CLEAN = {**VIRAL, "fx": "", "captions": "bold_yellow", "bgm": "", "banner": True, "cold_open": False}
 PODCAST = {**VIRAL, "fx": "punch", "captions": "bold", "bgm": "mood:chill", "bgm_level": 0.12}
 
 STYLES = {

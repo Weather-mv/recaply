@@ -73,6 +73,8 @@ def _row(r) -> dict | None:
     if r is None:
         return None
     d = dict(r)
+    if isinstance(d.get("owner"), str) and d["owner"].isdigit():     # the column is text; user ids are numbers
+        d["owner"] = int(d["owner"])
     for k in JSON_COLS:
         if k in d and isinstance(d[k], str):
             try:

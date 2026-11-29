@@ -88,6 +88,13 @@ def rules(note: str, current: dict) -> tuple[dict, dict, list[str]]:
     elif has("add a title", "add title", "add the banner", "title on top"):
         opts["banner"] = True
         said.append("title banner on")
+    if has("no cold open", "remove the cold open", "no replay at the start", "don't start with the ending",
+           "dont start with the ending", "no flash forward", "remove the intro"):
+        opts["cold_open"] = False
+        said.append("no cold open")
+    elif has("cold open", "start with the best part", "big moment first", "flash forward"):
+        opts["cold_open"] = True
+        said.append("big moment first")
     if has("emoji"):
         opts["emoji"] = not has("no emoji", "remove emoji", "without emoji")
         said.append("emoji " + ("on" if opts["emoji"] else "off"))
@@ -123,6 +130,7 @@ LLM_KEYS = {
     "bgm": "'' for no music, or 'mood:hype' / 'mood:phonk' / 'mood:funny' / 'mood:chill' / 'mood:dramatic'",
     "bgm_level": "music level 0.05-0.6 (now {bgm_level})",
     "emoji": "true/false",
+    "cold_open": "true/false: the big moment played first as the hook, then the whole short",
     "tighten": "true/false: remove pauses and filler words",
     "layout": "'auto', 'face', 'split', 'center', 'action'",
 }

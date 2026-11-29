@@ -316,10 +316,20 @@ checks each one, and e-mails you when they're ready. Nothing is posted until you
 - **Content**: any profile; **GTA 6** (`gta6`) is the default: chaos, chases, busted / wasted moments and
   reactions, with GTA 6 names fed to the transcriber.
 - **Viral style** (from the references): the hook held as a white title banner on top, two-word ALL-CAPS
-  captions with the spoken word in green and keywords in yellow, a punch-in zoom every ~2 s on emphasised
-  words and loud moments, colour flashes and a little shake on the biggest peaks, whoosh / impact sounds on
-  the hits, music from your library started at its drop and ducked under speech, loudness at -14 LUFS.
-  "Podcast punch" and "Clean" are calmer.
+  captions with the spoken word in green and keywords in yellow, and a **directed edit**
+  (`recaply/render/fx.py`). The edit finds the short's beats: loudness measured against the clip itself,
+  sudden jumps (crashes, shots), emphasised and emotional words, and build-up lines ("wait for it").
+  - **Calm talk** is held wide, with an occasional jump cut on a sentence.
+  - **A strong line** gets a hard cut to a tight, sometimes tilted shot with an impact sound, then the edit
+    comes back out with a cut or a pull-out.
+  - **The one big moment** gets a slow push in with a riser before it, then the tightest shot, a white
+    flash, speed lines, a shake and a boom.
+  - **Colour washes** follow the emotion: red for violence and anger, yellow for shock, green for wins.
+
+  The short **opens with its big moment** (a 2 s cold open, flash and rewind) as the hook. Captions are
+  laid on after the zooms, so they stay still. Music comes from your library and its drop lands on the big
+  moment, with a short silence just before it. Loudness is set to -14 LUFS. Sound effects are in
+  `assets/sfx/<kind>/`; replace them with your own pack if you like. "Podcast punch" and "Clean" are calmer.
 - **Checks** before you see a clip: length in range, vertical, loudness, dead air, black frames, captions.
   A failed check gets one automatic re-plan (trim, tighten, another layout); a second failure is flagged.
 - **Review**: approve, reject, or write a note ("less zoom, no music, cut the first 2 seconds", "different
@@ -362,6 +372,36 @@ Setup per network (developer apps, redirect URL, keys) is in `.env.example` unde
 | LinkedIn | App with "Share on LinkedIn" + OpenID Connect | Own profile; sign in again every 60 days |
 | X | Developer app, OAuth 2.0, **paid API plan** to post video | 280 characters |
 | Instagram | Meta app, Instagram Login, **Business/Creator account** | 100 API posts/day; cover is picked by frame |
+
+### Scripts: scriptwriting and storyboards for every platform
+
+**Studio → Scripts** writes a script and storyboard from an idea, or from one of your
+projects or clips (their transcript is the source, and nothing outside it is invented):
+
+- **Platforms.** TikTok, Instagram Reels, YouTube Shorts, Facebook Reels, Snapchat Spotlight,
+  LinkedIn and X video, long YouTube videos (cold open + chapters), Instagram and LinkedIn
+  carousels, X threads, LinkedIn and Facebook posts. Each has its own length, frame, safe
+  zone for on-screen text, hook window, caption fold and rules (`recaply/script/platforms.py`).
+- **Hooks.** Three hooks from 26 named formulas, scored on this PC (length, specificity,
+  stakes, front-loading, who it talks to); the best opens the script. Type your own hook and
+  it's scored as you type.
+- **Storyboard.** Beats with the spoken line, on-screen text, what we see, shot, camera move,
+  b-roll, sound effect and music cue, drawn as frames in the platform's shape and timed at your
+  speaking rate. Slides for carousels, posts for threads.
+- **Checks.** Em dashes, stock "AI" words and hidden characters are stripped; a hook that's too
+  slow, beats that hold too long, nothing concrete, no loop, the length vs the target, the
+  caption's first line before "more", lines pasted from the formula examples and scripts that
+  drift off the idea are flagged. With AI, a draft with serious problems gets one fixing pass
+  automatically; **Fix the flags** does it again, with an optional note.
+- **Your voice.** Fill in the voice profile once (who you talk to, words you use and never say,
+  three samples, real numbers you can use); every script is written in it.
+- **Adapt** turns a script into another platform's version; **Markdown** downloads it.
+
+It uses the usual AI chain (Groq, Gemini, Claude, OpenAI keys, or Ollama). Small local models
+write noticeably weaker scripts than a free Groq or Gemini key. Without any AI you get the
+structure with `{{placeholders}}` to fill in. The hook scorer, beat timer and humanizer are
+adapted from [instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill)
+(MIT, `recaply/script/igpack`).
 
 **Batch queue.** The **Queue** page takes a list of links (one per line) with shared
 options, shows every job with progress, and offers cancel (before it starts),

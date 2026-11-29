@@ -62,14 +62,71 @@ def test_banner_layer_holds_for_the_whole_short():
 
 
 # ---------------------------------------------------------------- effects
-def test_plan_events_spacing_and_bounds():
-    words = [{"w": "insane", "s": 3.0, "e": 3.4}, {"w": "bro", "s": 3.5, "e": 3.7}, {"w": "insane", "s": 9.0, "e": 9.3}]
-    plan = fx.plan_events(words, 20.0, [(12.0, 1.0), (12.4, 0.95), (17.0, 0.8)], "hype", emphasis=("insane",))
-    punches = [e.t for e in plan.of("punch")]
-    assert 3.0 in punches and 9.0 in punches
-    assert all(b - a >= fx.STYLES["hype"]["gap"] - 1e-6 for a, b in zip(punches, punches[1:]))
-    assert all(0.25 <= e.t <= 19.4 for e in plan.events)
-    assert plan.of("flash") and plan.of("shake")
+def _sig(intensities, dur=None, layout="face", build_at=None, emotion=""):
+    """Signals with 2 s phrases of the given intensities (punch 0.5 s into each)."""
+    import numpy as np
+    ph = []
+    for i, v in enumerate(intensities):
+        t0 = i * 2.0
+        ph.append(fx.Phrase(t0, t0 + 1.8, f"line {i}", t0 + 0.5, v, v, emotion if v > 0.7 else "",
+                            build=(i == build_at), sentence_start=True))
+    d = dur or len(intensities) * 2.0
+    return fx.Signals(d, np.zeros(int(d / fx.HOP) + 1, np.float32), ph, (0.5, 0.4), layout)
+
+
+def test_direct_hits_only_the_strong_moments_and_holds_the_rest():
+    vals = [0.3] * 12
+    vals[3], vals[8] = 0.62, 0.9                       # one hit, one climax
+    plan = fx.direct(_sig(vals, build_at=7, emotion="red"), "hype", seed=1)
+    roles = {s.role for s in plan.shots}
+    assert plan.climax == 16.5 and "climax" in roles and "build" in roles
+    climax = next(s for s in plan.shots if s.role == "climax")
+    assert climax.scale == fx.STYLES["hype"]["xtight"]
+    assert {e.kind for e in plan.events if abs(e.t - 16.5) < 0.1} >= {"flash", "lines", "shake", "wash"}
+    assert next(e for e in plan.events if e.kind == "wash").color == "red"
+    assert any(c.kind == "riser" and c.end and c.t == 16.5 for c in plan.cues)
+    hits = [s for s in plan.shots if s.role == "hit"]
+    assert [round(s.t, 2) for s in hits] == [6.5]
+    # no change of framing more often than every 0.45 s, and calm stretches are not zoomed
+    ts = [s.t for s in plan.shots]
+    assert all(b - a >= 0.45 for a, b in zip(ts, ts[1:]))
+    assert all(s.scale <= fx.STYLES["hype"]["med"] + 1e-6 for s in plan.shots if s.role == "calm")
+
+
+def test_direct_flat_clip_gets_no_climax_or_flashes():
+    plan = fx.direct(_sig([0.35] * 10), "hype", seed=2)
+    assert plan.climax is None and not plan.of("flash") and not plan.of("lines")
+
+
+def test_direct_varies_and_returns_after_hits():
+    vals = [0.3, 0.7, 0.3, 0.3, 0.72, 0.3, 0.3, 0.75, 0.3, 0.3, 0.95, 0.3, 0.3]
+    plan = fx.direct(_sig(vals), "hype", seed=5)
+    calm_after = [s.move for i, s in enumerate(plan.shots[1:], 1)
+                  if s.role == "calm" and plan.shots[i - 1].role in ("hit", "climax")]
+    assert "cut" in calm_after and "pull" in calm_after          # both ways back out, not one effect repeated
+
+
+def test_direct_cam_layout_keeps_moves_small():
+    vals = [0.3] * 8
+    vals[5] = 0.9
+    plan = fx.direct(_sig(vals, layout="split"), "hype", seed=1)
+    assert max(s.scale for s in plan.shots) <= 1.2 + 1e-6 and not any(s.rot for s in plan.shots)
+
+
+def test_framing_eases_on_push_and_pull():
+    plan = fx.Plan(shots=[fx.Shot(0.0, 1.0), fx.Shot(1.0, 1.3, move="push", role="build"),
+                          fx.Shot(3.0, 1.0, move="pull")])
+    assert fx.framing_at(plan, 0.5)[0] == 1.0
+    mid = fx.framing_at(plan, 2.0)[0]
+    assert 1.0 < mid < 1.3
+    assert abs(fx.framing_at(plan, 2.99)[0] - 1.3) < 0.02
+    assert 1.0 < fx.framing_at(plan, 3.1)[0] < 1.3 and fx.framing_at(plan, 3.5)[0] == 1.0
+
+
+def test_plan_events_still_works_for_old_callers():
+    words = [{"w": "insane", "s": 3.0, "e": 3.4}, {"w": "bro", "s": 9.0, "e": 9.3}]
+    plan = fx.plan_events(words, 20.0, [(12.0, 1.0), (17.0, 0.8)], "hype", emphasis=("insane",))
+    assert all(0 <= s.t <= 20 for s in plan.shots)
 
 
 def test_generated_sfx_are_valid_wavs():
@@ -79,15 +136,20 @@ def test_generated_sfx_are_valid_wavs():
             assert w.getnchannels() == 2 and w.getnframes() > 1000
 
 
-def test_fx_apply_and_loudness(tmp_path):
+def test_fx_apply_cold_open_and_loudness(tmp_path):
     src = make_video(str(tmp_path / "in.mp4"), 8.0)
-    plan = fx.plan_events([], 8.0, fx.audio_peaks(src), "hype")
-    assert plan.of("punch")
+    sig = fx.analyse(src, [{"w": "no", "s": 1.0, "e": 1.3}, {"w": "way!", "s": 5.0, "e": 5.4}], emphasis=("way",))
+    plan = fx.direct(sig, "hype", seed=1)
+    plan.shots.append(fx.Shot(5.0, 1.3, rot=2.0, role="hit"))
+    plan.events += [fx.Event(5.0, "lines", 0.4), fx.Event(5.0, "shake", 0.3), fx.Event(5.0, "wash", 0.4, "green")]
+    plan.cues.append(fx.Cue(5.0, "impact", 0.5))
     out = str(tmp_path / "out.mp4")
     fx.apply(src, out, plan, "hype")
     import editor
     m = editor.probe(out)
     assert abs(m["duration"] - 8.0) < 0.3 and (m["w"], m["h"]) == (540, 960) and m["audio"]
+    added = fx.cold_open(out, str(tmp_path / "cold.mp4"), 5.0, pre=1.0, post=1.0)
+    assert abs(editor.probe(str(tmp_path / "cold.mp4"))["duration"] - (8.0 + added)) < 0.3
     lufs = fx.loudness(out)
     assert lufs is not None and -16 < lufs < -12
 

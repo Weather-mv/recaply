@@ -13,6 +13,7 @@ import Editor from "@/pages/Editor";
 import Project from "@/pages/Project";
 import Settings from "@/pages/Settings";
 import Agent from "@/pages/Agent";
+import Scripts from "@/pages/Scripts";
 import Social from "@/pages/Social";
 import "./index.css";
 
@@ -26,6 +27,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/editor" element={<Editor />} />
           <Route path="/brand" element={<BrandKit />} />
           <Route path="/agent" element={<Agent />} />
+          <Route path="/scripts" element={<Scripts />} />
           <Route path="/social" element={<Social />} />
           <Route path="/social/accounts" element={<Social />} />
           <Route path="/social/compose" element={<Social />} />

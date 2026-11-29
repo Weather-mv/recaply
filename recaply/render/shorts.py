@@ -46,6 +46,8 @@ class ShortOptions:
     sfx: bool = True                  # sound effects on the fx hits
     banner: bool = False              # the hook as a title banner held for the whole short (white box)
     loudness: bool = False            # normalise to -14 LUFS (what TikTok / Reels / Shorts play at)
+    cold_open: bool = False           # the hook: the short's big moment played first, then the whole short
+    max_len: float = 0.0              # the longest the finished short may be (0 = no limit); the cold open respects it
     caption_edits: list = field(default_factory=list)
     caption_style: dict = field(default_factory=dict)  # the Captions panel's overrides (subtitles.clean_style)  # [{"t": source seconds of the word's start, "w": new text}]
 
@@ -69,7 +71,8 @@ class ShortOptions:
             o.captions = raw["captions"]
         from recaply.render import fx as fx_mod
         o.fx = raw.get("fx") if raw.get("fx") in fx_mod.STYLES else ""
-        for k in ("hook", "context", "emoji", "tighten", "use_brand", "broll", "teaser", "banner", "loudness", "sfx"):
+        for k in ("hook", "context", "emoji", "tighten", "use_brand", "broll", "teaser", "banner", "loudness", "sfx",
+                  "cold_open"):
             if k in raw:
                 setattr(o, k, bool(raw[k]))
         from recaply.render import bgm as bgm_mod
@@ -78,6 +81,10 @@ class ShortOptions:
             o.bgm = "" if choice.lower() == "none" else choice
         try:
             o.bgm_level = min(0.8, max(0.05, float(raw.get("bgm_level", o.bgm_level))))
+        except (TypeError, ValueError):
+            pass
+        try:
+            o.max_len = min(600.0, max(0.0, float(raw.get("max_len", o.max_len) or 0)))
         except (TypeError, ValueError):
             pass
         from recaply.edit.translate import LANGUAGES
@@ -308,24 +315,61 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
     # 4. render
     dst = os.path.join(out_dir, name)
     body = dst + ".body.mp4"
-    enc = editor.render(source, body, doc, meta, assets,
-                        progress=lambda f, s=None: report(0.15 + 0.8 * f, s or "Rendering"),
-                        watermark=watermark)
-    # 4b. the clipping edit: punch-ins, flashes and sound effects on the short's own beats
     fx_events: list = []
+    climax: float | None = None
     if opts.fx:
+        # the picture first (no text), then the directed edit on it, then the captions / title on top, so
+        # the text stays still while the picture zooms (like a CapCut edit)
         from recaply.render import fx as fx_mod
-        report(0.95, "Adding zooms, flashes and sound effects")
+        clean = dst + ".clean.mp4"
+        pic_doc = dict(doc, layers=[L for L in doc["layers"] if L.get("type") in ("video",) or L.get("backdrop")],
+                       fade_out=0)
+        enc = editor.render(source, clean, pic_doc, meta, assets,
+                            progress=lambda f, s=None: report(0.15 + 0.45 * f, s or "Rendering the picture"))
+        framed = dst + ".framed.mp4"
         try:
-            fx_plan = fx_mod.plan_events(words, editor.probe(body)["duration"], fx_mod.audio_peaks(body), opts.fx,
-                                      emphasis=tuple(clip.get("emphasis") or ()), keywords=tuple(keywords), seed=cid)
-            fx_mod.apply(body, body + ".fx.mp4", fx_plan, opts.fx, sound=opts.sfx)
-            os.replace(body + ".fx.mp4", body)
+            report(0.62, "Directing the edit: zooms, flashes, sound effects")
+            sig = fx_mod.analyse(clean, words, emphasis=tuple(clip.get("emphasis") or ()), keywords=tuple(keywords),
+                                 layout=plan.strategy, split_ratio=opts.split_ratio)
+            fx_plan = fx_mod.direct(sig, opts.fx, seed=cid)
+            fx_mod.apply(clean, framed, fx_plan, opts.fx, sound=opts.sfx)
             fx_events = fx_plan.as_list()
+            climax = fx_plan.climax
+            os.remove(clean)
         except Exception as e:  # noqa: BLE001 — the short is still made, without the effects
             notes.append(f"effects skipped: {str(e)[:140]}")
-    # 5. teaser in front, music under everything
-    teaser_used, bgm_used = False, None
+            os.replace(clean, framed)
+        fmeta = editor.probe(framed)
+        text_layers = [L for L in doc["layers"] if not (L.get("type") == "video" or L.get("backdrop"))]
+        text_doc = dict(doc, layers=[editor.fit_video(fmeta, W, H, "fill"), *text_layers])
+        text_doc = editor.clean_doc(text_doc, fmeta, assets)
+        enc = editor.render(framed, body, text_doc, fmeta, assets,
+                            progress=lambda f, s=None: report(0.72 + 0.2 * f, s or "Adding captions"),
+                            watermark=watermark)
+        try:
+            os.remove(framed)
+        except OSError:
+            pass
+    else:
+        enc = editor.render(source, body, doc, meta, assets,
+                            progress=lambda f, s=None: report(0.15 + 0.8 * f, s or "Rendering"),
+                            watermark=watermark)
+    # 5. the hook (the big moment first) or the teaser in front, music under everything
+    teaser_used, bgm_used, cold = False, None, 0.0
+    if opts.cold_open and climax is not None and not opts.teaser:
+        from recaply.render import fx as fx_mod
+        bdur = editor.probe(body)["duration"]
+        room = (opts.max_len or 60.0) - bdur
+        if climax >= 4.0 and room >= 1.6:
+            report(0.94, "Putting the big moment first")
+            try:
+                post = min(1.2, room - 1.0 - 0.05)
+                cold = fx_mod.cold_open(body, body + ".cold.mp4", climax, pre=1.0, post=max(0.4, post))
+                os.replace(body + ".cold.mp4", body)
+                fx_events = [{"t": 0.0, "kind": "cold_open", "len": round(cold, 2)}] +                     [dict(e, t=round(e["t"] + cold, 2)) for e in fx_events]
+            except Exception as e:  # noqa: BLE001
+                cold = 0.0
+                notes.append(f"cold open skipped: {str(e)[:140]}")
     if opts.teaser:
         report(0.95, "Adding the cinematic teaser")
         try:
@@ -343,11 +387,13 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
             report(0.97, "Mixing the music")
             try:
                 bmeta = editor.probe(body)
+                hit = (climax + cold) if climax is not None else None
                 try:
-                    drop = bgm_mod.drop_offset(track, bmeta["duration"]) if opts.fx else 0.0
+                    drop = bgm_mod.drop_offset(track, bmeta["duration"], hit=hit) if opts.fx else 0.0
                 except Exception:  # noqa: BLE001
                     drop = 0.0
-                bgm_mod.mix(body, body + ".music.mp4", track, opts.bgm_level, has_audio=bool(bmeta["audio"]), start=drop)
+                bgm_mod.mix(body, body + ".music.mp4", track, opts.bgm_level, has_audio=bool(bmeta["audio"]),
+                            start=drop, hit=hit)
                 os.replace(body + ".music.mp4", body)
                 bgm_used = os.path.basename(track)
             except Exception as e:  # noqa: BLE001
@@ -368,7 +414,7 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
         try:
             from recaply.render import ass
             ass_name = name[:-4] + ".ass"
-            ass.write(cap_layer, os.path.join(out_dir, ass_name), W, H, offset=teaser_seconds() if teaser_used else 0.0)
+            ass.write(cap_layer, os.path.join(out_dir, ass_name), W, H, offset=(teaser_seconds() if teaser_used else 0.0) + cold)
         except Exception as e:  # noqa: BLE001
             ass_name = None
             notes.append(f".ass file skipped: {str(e)[:100]}")
@@ -382,4 +428,4 @@ def render_short(clip: dict, src: str, words: list[dict], out_dir: str, opts: Sh
             "layout": plan.strategy, "reason": plan.reason, "removed_sec": removed, "duration": round(dur, 2),
             "encoder": enc, "sec": round(time.time() - t_start, 1), "notes": notes, "format": fmt,
             "export": preset["key"], "broll": broll_used, "ass": ass_name, "teaser": teaser_used, "music": bgm_used,
-            "fx": fx_events, "lufs": lufs}
+            "fx": fx_events, "lufs": lufs, "cold_open": round(cold, 2)}

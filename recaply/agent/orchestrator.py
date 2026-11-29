@@ -85,6 +85,9 @@ def _resolve_options(row: dict, run: dict) -> dict:
         if pool:
             i = (pool.index(used) + 1) % len(pool) if used in pool else (row["clip_id"] + 1) % len(pool)
             opts["bgm"] = pool[i]
+    max_len = (run.get("settings") or {}).get("max_len")
+    if max_len and not opts.get("max_len"):
+        opts["max_len"] = float(max_len)
     return opts
 
 

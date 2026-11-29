@@ -86,8 +86,9 @@ def _path(name: str) -> str:
     return os.path.join(bgm_dir(), *name.split("/"))
 
 
-def drop_offset(track: str, need: float) -> float:
-    """Where to start the track so the short gets its energetic part (the loudest stretch), not a slow intro."""
+def drop_offset(track: str, need: float, hit: float | None = None) -> float:
+    """Where to start the track so the short gets its energetic part (the loudest stretch), not a slow intro.
+    With `hit` (seconds into the short), the start is moved so the track's drop lands on that moment."""
     import numpy as np
     raw = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", track, "-vn", "-ac", "1", "-ar", "4000",
                           "-t", "240", "-f", "s16le", "pipe:1"], capture_output=True, timeout=120).stdout
@@ -101,17 +102,27 @@ def drop_offset(track: str, need: float) -> float:
     run = np.convolve(sec, np.ones(win) / win, mode="valid")
     last = max(0, int(total - need) - 1)
     best = int(np.argmax(run[: last + 1])) if last > 0 else 0
+    if hit is not None and hit > 0:
+        # the drop: the biggest one-second jump in loudness near the start of the loud stretch
+        lo = max(1, best - 4)
+        rise = np.diff(sec[lo - 1: best + 3]) if best + 3 <= len(sec) else np.array([])
+        drop = lo + int(np.argmax(rise)) if len(rise) else best
+        if drop - hit >= 0 and drop - hit + need <= total:
+            return float(drop - hit)
     return float(max(0, best - 1))                      # a second of lead-in before the drop
 
 
 def mix(video: str, dst: str, track: str, level: float = DEFAULT_LEVEL, has_audio: bool = True,
-        start: float = 0.0) -> None:
-    """Write `dst`: the video's picture copied as is and its sound mixed with `track` looped and ducked under speech."""
+        start: float = 0.0, hit: float | None = None) -> None:
+    """Write `dst`: the video's picture copied as is and its sound mixed with `track` looped and ducked under speech.
+    `hit`: the short's big moment; the music drops out for a beat just before it and comes back on it."""
     from recaply.ingest.audio import media_duration
     dur = media_duration(video)
     fade = max(0.1, min(1.2, dur / 4))
     lvl = max(0.02, min(1.0, float(level)))
     music = f"[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={lvl:.3f}"
+    if hit is not None and hit > 0.6:
+        music += f",volume='if(between(t,{hit - 0.45:.3f},{hit - 0.02:.3f}),0.12,1)':eval=frame"
     if has_audio:
         d = DUCK
         graph = (f"[0:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[voice][key];{music}[m];"
