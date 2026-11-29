@@ -94,7 +94,7 @@ export function StoragePanel() {
       {!data && !msg && <Loader2 className="size-5 animate-spin text-primary" />}
       {u && (
         <p className="text-sm">
-          Clipforge is using <b>{fmtBytes(u.total)}</b>: projects {fmtBytes(u.projects)}, analysis cache {fmtBytes(u.cache)}
+          Kinoflow is using <b>{fmtBytes(u.total)}</b>: projects {fmtBytes(u.projects)}, analysis cache {fmtBytes(u.cache)}
           {u.live ? `, live recordings ${fmtBytes(u.live)}` : ""}
           {u.legacy ? `, files from the previous version ${fmtBytes(u.legacy)}` : ""}, other {fmtBytes(u.other)}.
         </p>

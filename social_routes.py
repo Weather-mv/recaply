@@ -1,5 +1,5 @@
 """
-social_routes.py: the Social hub's API. Accounts belong to one Clipforge user; tokens never leave the server.
+social_routes.py: the Social hub's API. Accounts belong to one Kinoflow user; tokens never leave the server.
 
   GET    /api/social/networks                 every network, whether it's set up, and its text limits
   GET    /api/social/accounts                 the user's connected accounts (never their tokens)

@@ -3,71 +3,75 @@
 @tailwind components;
 @tailwind utilities;
 
-/* shadcn/ui tokens. Light theme here, dark under .dark (the default). Brand: electric blue #0865ff,
-   Plus Jakarta Sans, pill buttons, big radii. Beat colours are shared by the player, the timeline and the cards. */
+/* shadcn/ui tokens. Light (orange on white) here, dark (orange on black) under .dark. The choice is shared with the
+   website (localStorage "rc_theme", set before paint in index.html). Brand: orange #ff6a00 with near-black text on it
+   (white on this orange is only ~3:1). `--ink` is the text colour for translucent fills and lines in either theme
+   (bg-ink/[.04] instead of bg-white/[.04]). Beat colours are shared by the player, the timeline and the cards. */
 @layer base {
   :root {
-    --background: 0 0% 97%;
-    --foreground: 240 10% 6%;
+    --background: 0 0% 100%;               /* white */
+    --foreground: 0 0% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 6%;
+    --card-foreground: 0 0% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 6%;
-    --primary: 218 100% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 6% 93%;
-    --secondary-foreground: 240 10% 10%;
-    --muted: 240 6% 93%;
-    --muted-foreground: 240 4% 38%;
-    --accent: 240 6% 91%;
-    --accent-foreground: 240 10% 10%;
-    --destructive: 1 78% 56%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 25 100% 50%;                /* #ff6a00 */
+    --primary-foreground: 0 0% 5%;
+    --secondary: 28 60% 96%;
+    --secondary-foreground: 0 0% 10%;
+    --muted: 28 40% 96%;
+    --muted-foreground: 0 0% 36%;
+    --accent: 28 80% 94%;
+    --accent-foreground: 0 0% 10%;
+    --destructive: 1 78% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 87%;
-    --input: 240 6% 85%;
-    --ring: 218 100% 52%;
-    --radius: 1rem;
+    --border: 0 0% 7% / 0.11;
+    --input: 0 0% 7% / 0.16;
+    --ring: 25 100% 50%;
+    --radius: 0.75rem;
+    --ink: 0 0% 7%;
 
-    --beat-hook: 218 100% 58%;
-    --beat-setup: 230 12% 52%;
-    --beat-build: 16 100% 58%;
-    --beat-payoff: 152 62% 42%;
-    --beat-reaction: 262 80% 64%;
-    --beat-tangent: 240 4% 62%;
+    --beat-hook: 25 100% 50%;
+    --beat-setup: 220 10% 50%;
+    --beat-build: 40 100% 44%;
+    --beat-payoff: 152 62% 38%;
+    --beat-reaction: 262 70% 58%;
+    --beat-tangent: 0 0% 60%;
   }
 
   .dark {
-    --background: 240 10% 3.9%;            /* #09090B */
+    --background: 0 0% 2%;                 /* #050505 */
     --foreground: 0 0% 96%;
-    --card: 240 8% 6.5%;
+    --card: 0 0% 6.5%;
     --card-foreground: 0 0% 96%;
-    --popover: 240 8% 7%;
+    --popover: 0 0% 7%;
     --popover-foreground: 0 0% 96%;
-    --primary: 233 100% 67%;               /* electric indigo */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 6% 12%;
+    --primary: 25 100% 52%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 96%;
-    --muted: 240 6% 11%;
-    --muted-foreground: 240 5% 64%;
-    --accent: 240 6% 15%;
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 15%;
     --accent-foreground: 0 0% 96%;
     --destructive: 1 78% 58%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 100% / 0.10;            /* border-white/10 */
+    --border: 0 0% 100% / 0.10;
     --input: 0 0% 100% / 0.12;
-    --ring: 233 100% 72%;
-    --radius: 0.75rem;
+    --ring: 25 100% 58%;
+    --ink: 0 0% 100%;
 
-    --beat-hook: 233 100% 72%;
-    --beat-setup: 230 12% 62%;
-    --beat-build: 24 100% 62%;
+    --beat-hook: 25 100% 58%;
+    --beat-setup: 220 10% 62%;
+    --beat-build: 42 100% 55%;
     --beat-payoff: 152 62% 50%;
     --beat-reaction: 262 80% 72%;
-    --beat-tangent: 240 4% 48%;
+    --beat-tangent: 0 0% 48%;
   }
 
   * { @apply border-border; }
-  html { color-scheme: dark; }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
   body { @apply bg-background text-foreground font-sans antialiased; font-size: 15px; font-feature-settings: 'cv11', 'ss01'; }
   h1, h2, h3 { @apply tracking-tight; }
   :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
@@ -80,11 +84,13 @@
   .tabular { font-variant-numeric: tabular-nums; }
   .glass { background: hsl(var(--background) / .7); backdrop-filter: blur(16px) saturate(1.5); }
   /* premium card surface: faint gradient, hairline border, blur */
-  .surface { background: linear-gradient(180deg, hsl(0 0% 100% / .045), hsl(0 0% 100% / .015)); border: 1px solid hsl(0 0% 100% / .10); backdrop-filter: blur(12px); }
+  .surface { background: hsl(var(--card)); border: 1px solid hsl(var(--ink) / .09); box-shadow: 0 1px 2px hsl(0 0% 0% / .04), 0 6px 20px -10px hsl(0 0% 0% / .08); }
+  .dark .surface { background: linear-gradient(180deg, hsl(0 0% 100% / .045), hsl(0 0% 100% / .015)); border-color: hsl(0 0% 100% / .10); box-shadow: none; backdrop-filter: blur(12px); }
   .surface-hover { transition: border-color .2s, background .2s, transform .2s; }
-  .surface-hover:hover { border-color: hsl(var(--primary) / .5); background: linear-gradient(180deg, hsl(0 0% 100% / .07), hsl(0 0% 100% / .02)); }
+  .surface-hover:hover { border-color: hsl(var(--primary) / .5); }
+  .dark .surface-hover:hover { background: linear-gradient(180deg, hsl(0 0% 100% / .07), hsl(0 0% 100% / .02)); }
   .glow { box-shadow: 0 0 0 1px hsl(var(--primary) / .45), 0 0 32px -4px hsl(var(--primary) / .45), 0 0 80px -20px hsl(var(--primary) / .5); }
-  .text-gradient { padding-bottom: .12em; background: linear-gradient(180deg, #fff, hsl(0 0% 100% / .62)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .text-gradient { padding-bottom: .12em; background: linear-gradient(180deg, hsl(var(--ink)), hsl(var(--ink) / .62)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .bg-hype { background: linear-gradient(90deg, #22c55e, #eab308, #ef4444, #22c55e); background-size: 200% 100%; animation: hype-flow 2.2s linear infinite; }
   .bg-grid-fade { background-image: radial-gradient(60% 50% at 50% 0%, hsl(var(--primary) / .18), transparent 70%); }
   .no-select { user-select: none; -webkit-user-select: none; }

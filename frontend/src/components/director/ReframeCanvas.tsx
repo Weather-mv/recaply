@@ -204,7 +204,7 @@ export function ReframeCanvas({ getVideo, hasPicture, layout, info, ratio, camBo
         if (u.hover || u.drag) {
           const b = captionBox(s.capStyle, W, H, H * y);
           ctx.save();
-          ctx.strokeStyle = u.drag ? "#0865ff" : "rgba(255,255,255,.75)";
+          ctx.strokeStyle = u.drag ? "#ff6a00" : "rgba(255,255,255,.75)";
           ctx.lineWidth = 2;
           ctx.setLineDash([8, 6]);
           ctx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);

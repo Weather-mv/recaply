@@ -18,7 +18,7 @@ import sys
 from recaply.log import get_logger
 
 log = get_logger("social.crypto")
-_ENTROPY = b"clipforge-social-v1"
+_ENTROPY = b"clipforge-social-v1"   # keep: renaming it would make saved tokens unreadable
 _warned = {"plain": False}
 
 

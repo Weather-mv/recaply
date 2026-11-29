@@ -56,7 +56,7 @@ def build(layer: dict, W: int, H: int, font: str = "Arial", offset: float = 0.0)
     box = layer.get("bg_op", 0) > 0
     out_w = float(layer.get("stroke_w") or 0)
     head = [
-        "[Script Info]", "; Made by Clipforge", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}",
+        "[Script Info]", "; Made by Kinoflow", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}",
         "WrapStyle: 2", "ScaledBorderAndShadow: yes", "",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "

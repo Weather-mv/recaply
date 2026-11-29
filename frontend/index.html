@@ -1,10 +1,15 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="__CSRF__" />
-    <title>Clipforge Studio</title>
+    <script>
+      (() => { let t; try { t = localStorage.getItem("rc_theme"); } catch (_) {}
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.classList.toggle("dark", t === "dark"); document.documentElement.dataset.theme = t; })();
+    </script>
+    <title>Kinoflow Studio</title>
   </head>
   <body>
     <div id="root"></div>

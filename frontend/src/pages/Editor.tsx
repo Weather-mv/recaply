@@ -12,7 +12,7 @@ import type { LibraryClip, LibraryItem } from "@/lib/types";
 import { ago, cn, fmtTime } from "@/lib/utils";
 
 /** The drag payload for a clip from the bin. */
-const CLIP_TYPE = "application/x-clipforge-clip";
+const CLIP_TYPE = "application/x-kinoflow-clip";
 const VIDEO_EXT = /\.(mp4|mov|mkv|webm|m4v|avi|flv|ts|mpg|mpeg|wmv)$/i;
 
 type Pick = { job: string; clip: number };
@@ -100,7 +100,7 @@ function ClipRow({ item, clip, selected, onOpen }: { item: LibraryItem; clip: Li
         title="Drag into the editor, or click to open"
         className={cn(
           "group flex w-full cursor-grab items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors active:cursor-grabbing",
-          selected ? "bg-primary/15 text-foreground ring-1 ring-primary/40" : "hover:bg-white/[.05]",
+          selected ? "bg-primary/15 text-foreground ring-1 ring-primary/40" : "hover:bg-ink/[.05]",
         )}
       >
         <GripVertical className="size-4 shrink-0 text-muted-foreground/50 group-hover:text-muted-foreground" />
@@ -138,7 +138,7 @@ function VideoCard({ item, selected, onOpen }: { item: LibraryItem; selected: Pi
         title={busy ? "Getting the video ready…" : "Drag into the editor, or click to open"}
         className={cn(
           "group flex w-full cursor-grab items-center gap-2.5 rounded-lg p-1.5 text-left text-sm transition-colors active:cursor-grabbing disabled:cursor-wait",
-          on ? "bg-primary/15 ring-1 ring-primary/40" : "hover:bg-white/[.05]",
+          on ? "bg-primary/15 ring-1 ring-primary/40" : "hover:bg-ink/[.05]",
         )}
       >
         <span className="grid h-10 w-16 shrink-0 place-items-center overflow-hidden rounded-md bg-secondary">
@@ -161,7 +161,7 @@ function ProjectGroup({ item, selected, onOpen, defaultOpen }: { item: LibraryIt
   const busy = item.state === "queued" || item.state === "running";
   return (
     <li className="rounded-lg">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-white/[.04]">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-ink/[.04]">
         <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} />
         <span className="min-w-0 flex-1 truncate font-semibold">{item.title}</span>
         {busy ? <Loader2 className="size-3.5 animate-spin text-primary" /> : <span className="text-xs text-muted-foreground tabular-nums">{item.clips.length}</span>}
@@ -220,7 +220,7 @@ function MediaBin({
           setDrag(false);
           onFiles(Array.from(e.dataTransfer.files));
         }}
-        className={cn("rounded-xl border border-dashed p-3 text-center transition-colors", drag ? "border-primary bg-primary/10" : "border-white/15")}
+        className={cn("rounded-xl border border-dashed p-3 text-center transition-colors", drag ? "border-primary bg-primary/10" : "border-ink/15")}
       >
         <input ref={fileInput} type="file" hidden multiple accept="video/*" onChange={(e) => e.target.files && onFiles(Array.from(e.target.files))} />
         {uploading ? (
@@ -264,7 +264,7 @@ function MediaBin({
               {projects.map((i, n) => <ProjectGroup key={i.id} item={i} selected={selected} onOpen={onOpen} defaultOpen={n === 0 || !!needle} />)}
             </ul>
           ) : (
-            <p className="px-2 text-xs text-muted-foreground">{needle ? "No match." : "Clips that Clipforge finds in your projects show up here."}</p>
+            <p className="px-2 text-xs text-muted-foreground">{needle ? "No match." : "Clips that Kinoflow finds in your projects show up here."}</p>
           )}
         </section>
       </div>
@@ -375,7 +375,7 @@ export default function Editor() {
               }
             />
           ) : (
-            <div className="grid min-h-[60vh] place-items-center rounded-2xl border border-dashed border-white/15 p-8 text-center">
+            <div className="grid min-h-[60vh] place-items-center rounded-2xl border border-dashed border-ink/15 p-8 text-center">
               <div className="max-w-md space-y-3">
                 <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/15 text-primary"><Wand2 className="size-7" /></span>
                 <h1 className="text-2xl font-extrabold tracking-tight">Editor</h1>

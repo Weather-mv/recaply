@@ -41,7 +41,7 @@ def build(run: dict, clips: list[dict], source_title: str = "") -> EmailMessage:
     flagged = [c for c in clips if c["state"] == "flagged"]
     name = source_title or run["url"]
     msg = EmailMessage()
-    msg["Subject"] = f"Clipforge: {len(ready) + len(flagged)} clips ready to review ({name[:60]})"
+    msg["Subject"] = f"Kinoflow: {len(ready) + len(flagged)} clips ready to review ({name[:60]})"
     msg["From"] = os.environ.get("RECAPLY_SMTP_USER", "")
     msg["To"] = recipient()
     link = review_link(run["id"])
@@ -62,7 +62,7 @@ def build(run: dict, clips: list[dict], source_title: str = "") -> EmailMessage:
     msg.add_alternative(
         f"<div style='font-family:Arial,sans-serif;font-size:15px;color:#111'>"
         f"<p>The clip agent finished <b>{html.escape(name)}</b>.</p><ul style='padding-left:18px'>{items}</ul>"
-        f"<p><a href='{html.escape(link)}' style='background:#0865ff;color:#fff;padding:10px 16px;border-radius:8px;"
+        f"<p><a href='{html.escape(link)}' style='background:#ff6a00;color:#fff;padding:10px 16px;border-radius:8px;"
         f"text-decoration:none;display:inline-block'>Review the clips</a></p>"
         f"<p style='color:#666;font-size:13px'>Nothing is posted until you approve it.</p></div>", subtype="html")
     return msg

@@ -174,7 +174,7 @@ def save_upload(job_id: str, cid: int, data: bytes) -> str:
         im = Image.open(io.BytesIO(data))
         im.load()
     except Exception:  # noqa: BLE001 — anything Pillow can't open isn't a picture
-        raise ValueError("That file isn't a picture Clipforge can read (use JPG or PNG).") from None
+        raise ValueError("That file isn't a picture Kinoflow can read (use JPG or PNG).") from None
     im = im.convert("RGB")
     if max(im.size) > 2560:
         im.thumbnail((2560, 2560))

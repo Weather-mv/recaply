@@ -31,7 +31,7 @@ class XPublisher(SocialPublisher):
     network = "x"
 
     def _multipart(self, fields: dict, blob: bytes) -> tuple[bytes, str]:
-        b = "----clipforge" + uuid.uuid4().hex
+        b = "----kinoflow" + uuid.uuid4().hex
         parts = [f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items()]
         parts.append(f'--{b}\r\nContent-Disposition: form-data; name="media"; filename="blob"\r\n'
                      f"Content-Type: application/octet-stream\r\n\r\n".encode() + blob + b"\r\n")

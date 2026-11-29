@@ -45,9 +45,9 @@ TRIAL_DAYS = 5
 PLANS = {
     "free": {
         "name": "Free", "price": 0, "clips": 5, "watermark": True, "priority": 0, "parallel": 2,
-        "blurb": "Try Clipforge for 5 days.",
+        "blurb": "Try Kinoflow for 5 days.",
         "features": ["5 clips during the 5-day trial", "Story beats and clip scores",
-                     "AI captions included", "9:16 shorts with a Clipforge watermark"],
+                     "AI captions included", "9:16 shorts with a Kinoflow watermark"],
     },
     "starter": {
         "name": "Starter", "price": 9, "clips": 30, "watermark": False, "priority": 1, "parallel": 3,

@@ -27,7 +27,7 @@ function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
         </thead>
         <tbody>
           {rows.length ? rows.map((r, i) => (
-            <tr key={i} className="border-t border-white/[.06]">{r.map((c, j) => <td key={j} className={`py-2 ${j ? "text-right tabular-nums" : ""}`}>{c}</td>)}</tr>
+            <tr key={i} className="border-t border-ink/[.06]">{r.map((c, j) => <td key={j} className={`py-2 ${j ? "text-right tabular-nums" : ""}`}>{c}</td>)}</tr>
           )) : <tr><td colSpan={head.length} className="py-3 text-muted-foreground">Nothing yet.</td></tr>}
         </tbody>
       </table>
@@ -105,7 +105,7 @@ export default function Usage() {
               <Panel title="Where the time goes">
                 <Table head={["Stage", "Share", "Time"]} rows={d.stages.slice(0, 12).map((s) => [
                   s.name + (s.cached ? " (cache)" : ""),
-                  <div key={s.name} className="ml-auto h-1.5 w-24 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.round(s.share * 100)}%` }} /></div>,
+                  <div key={s.name} className="ml-auto h-1.5 w-24 overflow-hidden rounded-full bg-ink/[.07]"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.round(s.share * 100)}%` }} /></div>,
                   dur(s.sec),
                 ])} />
               </Panel>

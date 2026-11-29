@@ -1,7 +1,7 @@
 """
 Captions for a post, written for each network in one AI call.
 
-The model starts from what Clipforge already knows about the clip (its
+The model starts from what Kinoflow already knows about the clip (its
 title, hook, description, hashtags and transcript) and returns a title (where
 the network has one), a caption and hashtags per network, each within that
 network's limits. The usual AI chain is used (Ollama on this PC, or the

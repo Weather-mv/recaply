@@ -28,7 +28,7 @@ function useSocial() {
       setPosts(p.posts);
       setError("");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't reach Clipforge.");
+      setError(e instanceof ApiError ? e.message : "Couldn't reach Kinoflow.");
     } finally {
       setLoaded(true);
     }

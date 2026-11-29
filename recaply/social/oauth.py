@@ -174,7 +174,7 @@ def complete(network: str, query: dict) -> tuple[bool, str]:
     with _lock:
         f = _flows.get(state)
         if not f or f["network"] != network or f["status"] != "pending" or time.time() - f["created"] > FLOW_TTL:
-            return False, "This sign-in link has expired. Go back to Clipforge and click Connect again."
+            return False, "This sign-in link has expired. Go back to Kinoflow and click Connect again."
         f["status"] = "working"
     try:
         if "error" in query or "code" not in query:
@@ -185,7 +185,7 @@ def complete(network: str, query: dict) -> tuple[bool, str]:
         with _lock:
             f.update(status="done", account=acc)
         log.info("account connected", network=network, account=acc["id"])
-        return True, f"{networks.get(network).label} account “{prof['name']}” is connected to Clipforge. You can close this tab."
+        return True, f"{networks.get(network).label} account “{prof['name']}” is connected to Kinoflow. You can close this tab."
     except Exception as e:  # noqa: BLE001 — every failure is shown to the user
         msg = str(e)[:300] or "Sign-in failed."
         with _lock:
@@ -197,9 +197,9 @@ def complete(network: str, query: dict) -> tuple[bool, str]:
 # ---------- the callback page ----------
 
 def page(ok: bool, msg: str) -> str:
-    return (f"<!doctype html><meta charset=utf-8><title>Clipforge</title>"
+    return (f"<!doctype html><meta charset=utf-8><title>Kinoflow</title>"
             f"<body style='font-family:system-ui,sans-serif;display:grid;place-items:center;height:90vh;margin:0'>"
-            f"<div style='max-width:460px;text-align:center'><h2 style='color:{'#0865ff' if ok else '#d33'}'>"
+            f"<div style='max-width:460px;text-align:center'><h2 style='color:{'#ff6a00' if ok else '#d33'}'>"
             f"{'Connected' if ok else 'Not connected'}</h2><p style='font-size:17px'>{html.escape(msg)}</p></div>")
 
 

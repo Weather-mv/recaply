@@ -47,7 +47,7 @@ class BrandKit:
     logo_pos: str = "tr"
     logo_size: float = 0.16              # share of the canvas width
     logo_opacity: float = 0.9
-    accent: str = "#0865ff"              # hook box colour
+    accent: str = "#ff6a00"              # hook box colour
     text_color: str = "#ffffff"
     highlight_color: str = ""            # "" = the caption style's own
     keyword_color: str = "#ff9f1c"

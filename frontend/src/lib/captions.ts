@@ -39,7 +39,7 @@ export interface CaptionStyle {
 export type StyleOverrides = Partial<Omit<CaptionStyle, "pop">>;
 
 export const FALLBACK: CaptionStyle = {
-  per: 3, size: 84, upper: true, color: "#ffffff", hi: "#ffd21f", hi_mode: "color", hi_bg: "#0865ff",
+  per: 3, size: 84, upper: true, color: "#ffffff", hi: "#ffd21f", hi_mode: "color", hi_bg: "#ff6a00",
   stroke: "#000000", stroke_w: 7, bg: "#000000", bg_op: 0, pop: true, motion: "none",
 };
 

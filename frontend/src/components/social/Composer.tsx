@@ -225,7 +225,7 @@ export function Composer({ seed, networks, accounts, onClose, onSaved }: {
             targets: chosen.map((a) => ({ account_id: a.id, title: copyFor(a.network).title, caption: copyFor(a.network).caption, thumbnail: thumbFor(a.network) })),
           },
         });
-        onSaved(mode === "now" ? "Posting now. Follow it on the calendar." : mode === "draft" ? "Saved as a draft." : "Scheduled. Clipforge posts it while it's running.");
+        onSaved(mode === "now" ? "Posting now. Follow it on the calendar." : mode === "draft" ? "Saved as a draft." : "Scheduled. Kinoflow posts it while it's running.");
       }
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "That didn't work.");
@@ -422,7 +422,7 @@ export function Composer({ seed, networks, accounts, onClose, onSaved }: {
                   <Input type="datetime-local" className="mt-1" value={when} onChange={(e) => setWhen(e.target.value)} />
                 </label>
               )}
-              {mode !== "draft" && <p className="text-sm text-muted-foreground">Clipforge must be running to post. A post missed while it was closed goes out when it opens again.</p>}
+              {mode !== "draft" && <p className="text-sm text-muted-foreground">Kinoflow must be running to post. A post missed while it was closed goes out when it opens again.</p>}
               {(problems.length > 0 || err) && (
                 <div className="flex gap-2 rounded-lg bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0" />

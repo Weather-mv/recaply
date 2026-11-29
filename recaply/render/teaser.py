@@ -70,7 +70,7 @@ def pick_time(video: str, duration: float, step: float = 0.5, margin: float = 0.
     return float(times[max(range(len(times)), key=score.__getitem__)])
 
 
-def overlay_png(path: str, W: int, H: int, text: str, accent: str = "#0865ff", font: str | None = None,
+def overlay_png(path: str, W: int, H: int, text: str, accent: str = "#ff6a00", font: str | None = None,
                 assets: str | None = None) -> str:
     """The teaser's graphics as one transparent picture: letterbox bars, an accent line and the hook text."""
     from PIL import Image, ImageDraw

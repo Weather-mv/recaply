@@ -1,6 +1,6 @@
 import animate from "tailwindcss-animate";
 
-/** shadcn/ui token set (HSL variables in src/index.css) + Clipforge's brand and beat colours. */
+/** shadcn/ui token set (HSL variables in src/index.css) + Kinoflow's brand and beat colours. */
 export default {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
@@ -14,6 +14,7 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        ink: "hsl(var(--ink) / <alpha-value>)",
         primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
         secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
         destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },

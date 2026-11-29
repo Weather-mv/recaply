@@ -31,14 +31,14 @@ export function SourceTimeline({ duration, clips, selected, onSelect, playhead }
             ))}
           </div>
           {/* video track */}
-          <div className="relative h-9 overflow-hidden rounded-md border border-white/10 bg-gradient-to-r from-indigo-950/70 via-slate-900 to-indigo-950/70">
+          <div className="relative h-9 overflow-hidden rounded-md border border-ink/10 bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900">
             <div className="absolute inset-0 opacity-40 [background-image:repeating-linear-gradient(90deg,transparent_0,transparent_22px,rgba(255,255,255,.07)_22px,rgba(255,255,255,.07)_23px)]" />
             {clips.map((c) => (
               <span key={c.id} className="absolute inset-y-0 bg-primary/25" style={{ left: pct(c.start), width: `max(2px, calc(${pct(c.end)} - ${pct(c.start)}))` }} />
             ))}
           </div>
           {/* cut segments */}
-          <div className="relative mt-1.5 h-9 rounded-md bg-white/[.03]">
+          <div className="relative mt-1.5 h-9 rounded-md bg-ink/[.03]">
             {clips.map((c, i) => {
               const hot = c.score >= 70;
               const on = c.id === selected;
@@ -52,7 +52,7 @@ export function SourceTimeline({ duration, clips, selected, onSelect, playhead }
                   aria-pressed={on}
                   className={cn(
                     "absolute inset-y-0 min-w-[6px] overflow-hidden rounded-md px-1 text-left text-[11px] font-semibold leading-9 text-white transition-all",
-                    hot ? "bg-emerald-500/70 hover:bg-emerald-500" : "bg-indigo-500/60 hover:bg-indigo-500",
+                    hot ? "bg-emerald-500/70 hover:bg-emerald-500" : "bg-primary/70 text-neutral-950 hover:bg-primary",
                     on && "z-10 ring-2 ring-white",
                   )}
                   style={{ left: pct(c.start), width: `max(6px, calc(${pct(c.end)} - ${pct(c.start)}))` }}
@@ -113,7 +113,7 @@ export function CaptionsTab({ jobId, clipId }: { jobId: string; clipId: number }
       <p className="text-sm text-muted-foreground">Word-by-word karaoke captions are drawn into the export. Pick the style in the Director, with a live preview.</p>
       <ul className="grid gap-2">
         {list.map((c) => (
-          <li key={c.key} className="flex items-center gap-3 rounded-lg border bg-white/[.03] px-3 py-2.5">
+          <li key={c.key} className="flex items-center gap-3 rounded-lg border bg-ink/[.03] px-3 py-2.5">
             <span className="grid size-9 place-items-center rounded-md bg-black text-[13px] font-black uppercase tracking-tight" style={c.key === "bold_yellow" ? { color: "#facc15" } : c.key === "neon" ? { color: "#22d3ee", textShadow: "0 0 8px #22d3ee" } : undefined}>Aa</span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium">{c.label}</span>
@@ -141,10 +141,10 @@ export function BrandTab() {
     api<Brand>("/api/brand").then(setBrand).catch(() => setFailed(true));
   }, []);
   if (failed) return <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">The brand kit isn't available right now.</p>;
-  if (!brand) return <div className="h-40 animate-pulse rounded-lg bg-white/[.04]" />;
+  if (!brand) return <div className="h-40 animate-pulse rounded-lg bg-ink/[.04]" />;
   const k = brand.kit;
   const Flag = ({ on, label }: { on: boolean; label: string }) => (
-    <li className={cn("flex items-center justify-between rounded-lg border px-3 py-2 text-sm", on ? "bg-emerald-500/10" : "bg-white/[.03] text-muted-foreground")}>
+    <li className={cn("flex items-center justify-between rounded-lg border px-3 py-2 text-sm", on ? "bg-emerald-500/10" : "bg-ink/[.03] text-muted-foreground")}>
       {label}
       <span className={cn("inline-flex items-center gap-1 text-xs font-medium", on ? "text-emerald-400" : "text-muted-foreground")}>{on ? <><Check className="size-3.5" /> Set</> : "Not set"}</span>
     </li>
@@ -156,8 +156,8 @@ export function BrandTab() {
         <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground"><Palette className="size-3.5" /> Colours</p>
         <div className="flex gap-2">
           {[["Accent", k.accent], ["Text", k.text_color], ["Keywords", k.keyword_color]].map(([n, c]) => (
-            <div key={n} className="flex-1 rounded-lg border bg-white/[.03] p-2 text-center">
-              <span className="mx-auto mb-1.5 block h-8 rounded-md border border-white/10" style={{ background: c }} />
+            <div key={n} className="flex-1 rounded-lg border bg-ink/[.03] p-2 text-center">
+              <span className="mx-auto mb-1.5 block h-8 rounded-md border border-ink/10" style={{ background: c }} />
               <span className="block text-xs font-medium">{n}</span>
               <span className="block font-mono text-[11px] text-muted-foreground">{c}</span>
             </div>

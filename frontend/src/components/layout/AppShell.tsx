@@ -1,9 +1,10 @@
-import { BarChart3, Bot, ChevronRight, Clapperboard, Cpu, FileText, FolderKanban, ListTodo, Megaphone, Menu, Palette, Plus, Radio, Settings as Cog, Sparkles, Wand2, TriangleAlert, X, Zap } from "lucide-react";
+import { BarChart3, Bot, ChevronRight, Clapperboard, Cpu, FileText, FolderKanban, ListTodo, Megaphone, Menu, Moon, Palette, Plus, Radio, Settings as Cog, Sparkles, Sun, Wand2, TriangleAlert, X, Zap } from "lucide-react";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { StatusDot } from "@/components/ui/viz";
 import { TooltipProvider, Tip } from "@/components/ui/tooltip";
 import { isActive, useBoot, useHealth, useProjects, useSystem } from "@/hooks/data";
+import { applyTheme, currentTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 export interface Crumb {
@@ -26,6 +27,25 @@ const NAV = [
 ];
 
 const ROOT_CRUMB: Record<string, string> = { "/": "Studio", "/projects": "Projects", "/editor": "Editor", "/live": "Live Streams", "/settings": "Settings", "/queue": "Queue", "/scripts": "Scripts", "/social": "Social", "/usage": "Usage", "/brand": "Brand Kit" };
+
+/** Light / dark switch in the top bar (the same saved choice as the website). */
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(currentTheme);
+  useEffect(() => {
+    const on = () => setTheme(currentTheme());
+    window.addEventListener("themechange", on);
+    return () => window.removeEventListener("themechange", on);
+  }, []);
+  const next: Theme = theme === "dark" ? "light" : "dark";
+  return (
+    <Tip text={`Switch to ${next} mode`} side="bottom">
+      <button type="button" aria-label={`Switch to ${next} mode`} onClick={() => applyTheme(next)}
+        className="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-ink/10 hover:text-foreground">
+        {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+      </button>
+    </Tip>
+  );
+}
 
 /** AI state for the sidebar and top bar: what answers, and whether the local model is up. */
 function useAi() {
@@ -53,10 +73,10 @@ function useAi() {
 function Brand() {
   return (
     <Link to="/" className="flex items-center gap-2.5 px-2 text-[17px] font-bold tracking-tight">
-      <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-violet-500 text-white shadow-[0_0_24px_-4px_hsl(var(--primary))]">
+      <span className="grid size-8 place-items-center rounded-lg bg-gradient-to-br from-[#ff8a3d] to-[#e04e00] text-neutral-950 shadow-[0_0_24px_-4px_hsl(var(--primary))]">
         <Clapperboard className="size-4" />
       </span>
-      Clipforge
+      Kinoflow
     </Link>
   );
 }
@@ -89,7 +109,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               to={n.to}
               end={"end" in n ? n.end : undefined}
               onClick={onNavigate}
-              className={({ isActive: a }) => cn(base, a ? "bg-white/[.07] text-foreground" : "text-muted-foreground hover:bg-white/[.04] hover:text-foreground")}
+              className={({ isActive: a }) => cn(base, a ? "bg-ink/[.07] text-foreground" : "text-muted-foreground hover:bg-ink/[.04] hover:text-foreground")}
             >
               {({ isActive: a }) => (
                 <>
@@ -113,8 +133,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             {ai.tone === "yellow" ? <TriangleAlert className="size-4 text-amber-400" /> : <Cpu className="size-4 text-muted-foreground" />}
           </Link>
         </Tip>
-        <a href="/account" className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-white/[.04]">
-          <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-primary/80 to-violet-500/80 text-sm font-bold">{name.slice(0, 1).toUpperCase()}</span>
+        <a href="/account" className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-ink/[.04]">
+          <span className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#ff8a3d] to-[#e04e00] text-sm font-bold text-neutral-950">{name.slice(0, 1).toUpperCase()}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{name}</span>
             <span className="block truncate text-xs text-muted-foreground">{session?.plan.name || (session?.desktop ? "Local" : "Account")}</span>
@@ -203,7 +223,7 @@ export function AppShell({ children, wide, crumbs }: { children: ReactNode; wide
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
             <aside className="absolute inset-y-0 left-0 w-64 border-r bg-background">
-              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="absolute right-3 top-4 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-white/10">
+              <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="absolute right-3 top-4 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-ink/10">
                 <X className="size-4" />
               </button>
               <Sidebar onNavigate={() => setOpen(false)} />
@@ -213,12 +233,13 @@ export function AppShell({ children, wide, crumbs }: { children: ReactNode; wide
 
         <div className="relative lg:pl-60">
           <header className="glass sticky top-0 z-30 flex h-14 items-center gap-3 border-b px-4 sm:px-6">
-            <button type="button" aria-label="Open menu" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-white/10 lg:hidden">
+            <button type="button" aria-label="Open menu" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-ink/10 lg:hidden">
               <Menu className="size-5" />
             </button>
             <Breadcrumbs crumbs={trail} />
             <div className="ml-auto flex items-center gap-2">
               <Usage />
+              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => nav("/", { state: { focus: Date.now() } })}

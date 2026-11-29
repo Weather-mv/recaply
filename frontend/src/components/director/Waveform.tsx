@@ -69,7 +69,7 @@ export function Waveform({ state, color = "hsl(var(--primary))" }: { state: Peak
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (!state.peaks) return;
     const peaks = state.peaks;
-    const c = getComputedStyle(cv).getPropertyValue("--wf").trim() || "#3984ff";
+    const c = getComputedStyle(cv).getPropertyValue("--wf").trim() || "#ff8a3d";
     ctx.fillStyle = c;
     const mid = cv.height / 2;
     for (let x = 0; x < cv.width; x += 2) {

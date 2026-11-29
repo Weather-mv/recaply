@@ -1,4 +1,4 @@
-# Clipforge unified plan: audit and proposed architecture
+# Kinoflow unified plan: audit and proposed architecture
 
 Status: **approved with the recommended defaults** (2026-11-22): Vite + React, YuNet,
 fallback order Groq → Gemini → Ollama → rules. **Phases 1, 2, 3 and 4 are built.**
@@ -11,7 +11,7 @@ The browser-based classic editor (`static/editor.js`) does not preview the new c
 
 ## 1. Audit: most of the brief already exists
 
-Clipforge already has most of what the brief asks for. `docs/PLAN.md` phases 1–5 were
+Kinoflow already has most of what the brief asks for. `docs/PLAN.md` phases 1–5 were
 built on this branch line. So the work is mainly **closing gaps and hardening**,
 not a rewrite.
 

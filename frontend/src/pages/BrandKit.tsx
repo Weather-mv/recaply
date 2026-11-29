@@ -42,7 +42,7 @@ const Panel = ({ title, hint, children }: { title: string; hint?: string; childr
 
 function Color({ label, value, onChange, optional }: { label: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
   return (
-    <label className="flex items-center gap-3 rounded-lg border bg-white/[.03] p-2.5 text-sm">
+    <label className="flex items-center gap-3 rounded-lg border bg-ink/[.03] p-2.5 text-sm">
       <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#ffffff"} onChange={(e) => onChange(e.target.value)} aria-label={label} className="size-9 shrink-0 cursor-pointer rounded-md border-0 bg-transparent p-0" />
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{label}</span>
@@ -85,7 +85,7 @@ function MediaSlot({ which, label, hint, has, onChange, onError }: { which: Medi
     }
   };
   return (
-    <div className="flex items-center gap-3 rounded-lg border bg-white/[.03] px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-lg border bg-ink/[.03] px-3 py-2.5">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">{label}</p>
         <p className="text-xs text-muted-foreground">{has ? "Uploaded" : hint}</p>

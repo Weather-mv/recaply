@@ -50,7 +50,7 @@ const TONE: Record<string, string> = {
   cancelled: "bg-zinc-500/10 text-zinc-400 ring-zinc-400/20",
 };
 const Pill = ({ s, children }: { s: string; children?: React.ReactNode }) => (
-  <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset", TONE[s] ?? "bg-white/5 text-muted-foreground ring-white/10")}>{children ?? s}</span>
+  <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ring-1 ring-inset", TONE[s] ?? "bg-ink/5 text-muted-foreground ring-ink/10")}>{children ?? s}</span>
 );
 
 function useQueue() {
@@ -61,7 +61,7 @@ function useQueue() {
       setData(await api<QueueReply>("/api/queue"));
       setError("");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't reach Clipforge.");
+      setError(e instanceof ApiError ? e.message : "Couldn't reach Kinoflow.");
     }
   }, []);
   useEffect(() => {
@@ -83,14 +83,14 @@ function JobRow({ j, onChange, onError }: { j: QueueJob; onChange: () => void; o
   };
   const done = j.state === "ready" || j.state === "failed" || j.state === "cancelled";
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/[.06] px-4 py-3 last:border-0">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/[.06] px-4 py-3 last:border-0">
       <div className="min-w-0 flex-1">
         <Link to={`/p/${j.id}`} className="line-clamp-1 font-medium hover:text-primary">{j.title}</Link>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
           {ago(j.created)} · {j.state === "running" || j.state === "queued" ? j.stage : j.error || j.stage}
         </p>
         {j.state === "running" && (
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.07]">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/[.07]">
             <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${Math.round(j.progress * 100)}%` }} />
           </div>
         )}
@@ -119,7 +119,7 @@ function PublishRow({ it, onChange }: { it: PublishItem; onChange: () => void })
   };
   const when = new Date(it.run_at * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/[.06] px-4 py-3 last:border-0">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/[.06] px-4 py-3 last:border-0">
       <div className="min-w-0 flex-1">
         <p className="line-clamp-1 font-medium">{it.title || it.job_title} → {it.platform}</p>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
@@ -174,7 +174,7 @@ function BatchForm({ onStarted }: { onStarted: () => void }) {
         aria-label="Links, one per line"
         spellCheck={false}
         placeholder={"One link per line" + (session?.desktop ? " (or a file path)" : "") + "\nhttps://www.youtube.com/watch?v=…\nhttps://www.twitch.tv/videos/…"}
-        className="min-h-[9rem] w-full resize-y rounded-lg border border-input bg-white/[.03] p-3 text-sm outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary/60"
+        className="min-h-[9rem] w-full resize-y rounded-lg border border-input bg-ink/[.03] p-3 text-sm outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary/60"
       />
       <Select value={profile} onChange={(e) => setProfile(e.target.value)} aria-label="Content type">
         <option value="auto">Content: auto-detect</option>
@@ -234,7 +234,7 @@ export default function Queue() {
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-6">
             <section className="surface overflow-hidden rounded-2xl">
-              <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-2 border-b border-ink/10 px-4 py-3">
                 {counts.length ? counts.map(([k, v]) => <Pill key={k} s={k}>{v} {k}</Pill>) : <span className="text-sm text-muted-foreground">No jobs yet</span>}
                 <Button size="sm" variant="secondary" className="ml-auto" onClick={retryAll}><RotateCw /> Retry all failed</Button>
               </div>
@@ -245,7 +245,7 @@ export default function Queue() {
               ) : (
                 <p className="p-8 text-center text-sm text-muted-foreground">No jobs yet. Add videos on the right.</p>
               )}
-              {note && <p role="status" className="border-t border-white/10 px-4 py-2 text-sm text-muted-foreground">{note}</p>}
+              {note && <p role="status" className="border-t border-ink/10 px-4 py-2 text-sm text-muted-foreground">{note}</p>}
             </section>
 
             {session?.desktop && (

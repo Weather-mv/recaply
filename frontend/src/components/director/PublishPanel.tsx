@@ -43,7 +43,7 @@ export function PublishPanel({ jobId, file, clip }: { jobId: string; file: strin
     setMsg(null);
     try {
       await api("/api/publish", { json: { job: jobId, file, platform, title, description: desc, tags, privacy, when } });
-      setMsg({ ok: true, text: when ? "Scheduled. It uploads while Clipforge is running." : "Queued: uploading now. Follow it in the Queue." });
+      setMsg({ ok: true, text: when ? "Scheduled. It uploads while Kinoflow is running." : "Queued: uploading now. Follow it in the Queue." });
     } catch (e) {
       setMsg({ ok: false, text: e instanceof ApiError ? e.message : "That didn't work." });
     } finally {
@@ -52,7 +52,7 @@ export function PublishPanel({ jobId, file, clip }: { jobId: string; file: strin
   };
 
   return (
-    <div className="space-y-3 rounded-lg border bg-white/[.03] p-3">
+    <div className="space-y-3 rounded-lg border bg-ink/[.03] p-3">
       <p className="flex items-center gap-2 text-sm font-semibold"><Send className="size-4 text-primary" /> Publish</p>
       <Link to={`/social/compose?job=${encodeURIComponent(jobId)}&clip=${clip.id}&file=${encodeURIComponent(file)}`}
         className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary ring-1 ring-inset ring-primary/25 hover:bg-primary/15">
@@ -64,7 +64,7 @@ export function PublishPanel({ jobId, file, clip }: { jobId: string; file: strin
             {ready.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
           </Select>
           <Input value={title} maxLength={100} onChange={(e) => setTitle(e.target.value)} placeholder="Title" aria-label="Title" />
-          <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} placeholder="Description" aria-label="Description" className="w-full rounded-lg border border-input bg-white/[.03] p-3 text-sm outline-none focus-visible:border-primary/60" />
+          <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} placeholder="Description" aria-label="Description" className="w-full rounded-lg border border-input bg-ink/[.03] p-3 text-sm outline-none focus-visible:border-primary/60" />
           <Input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Hashtags, space separated" aria-label="Hashtags" />
           <Select value={privacy} onChange={(e) => setPrivacy(e.target.value)} aria-label="Privacy">
             <option value="public">Public</option><option value="unlisted">Unlisted</option><option value="private">Private</option>

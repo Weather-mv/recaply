@@ -159,7 +159,7 @@ export default function Dashboard() {
   return (
     <AppShell>
       <section className="mx-auto max-w-3xl pb-10 pt-4 text-center">
-        <p className="mb-4 inline-flex items-center gap-2 rounded-full border bg-white/[.03] px-3 py-1 text-xs font-medium text-muted-foreground">
+        <p className="mb-4 inline-flex items-center gap-2 rounded-full border bg-ink/[.03] px-3 py-1 text-xs font-medium text-muted-foreground">
           <Sparkles className="size-3.5 text-primary" /> Podcasts, gaming, IRL, webinars. Anything with a story.
         </p>
         <h1 className="text-gradient mb-8 text-4xl font-bold tracking-tight sm:text-5xl">{first ? `Hey ${first}, what are we clipping today?` : "What are we clipping today?"}</h1>
@@ -178,21 +178,21 @@ export default function Dashboard() {
             <Link to="/projects" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">View all <ArrowRight className="size-3.5" /></Link>
           </div>
           {loading && !projects ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-60 animate-pulse rounded-xl bg-white/[.04]" />)}</div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-60 animate-pulse rounded-xl bg-ink/[.04]" />)}</div>
           ) : recent.length ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{recent.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
           ) : (
             <div className="surface grid place-items-center gap-3 rounded-2xl p-12 text-center">
               <span className="grid size-12 place-items-center rounded-2xl bg-primary/15"><Clapperboard className="size-6 text-primary" /></span>
               <p className="text-lg font-semibold">No projects yet</p>
-              <p className="max-w-sm text-sm text-muted-foreground">Paste a link above. Clipforge finds the best moments, labels the story beats and gets them ready to export.</p>
+              <p className="max-w-sm text-sm text-muted-foreground">Paste a link above. Kinoflow finds the best moments, labels the story beats and gets them ready to export.</p>
             </div>
           )}
         </section>
 
         <aside className="space-y-4">
           <SystemWidget />
-          <div className="surface grid grid-cols-2 divide-x divide-white/10 rounded-2xl text-center">
+          <div className="surface grid grid-cols-2 divide-x divide-ink/10 rounded-2xl text-center">
             <div className="p-4"><p className="text-2xl font-bold tabular-nums">{ready.length}</p><p className="text-xs text-muted-foreground">Projects done</p></div>
             <div className="p-4"><p className="text-2xl font-bold tabular-nums">{clips}</p><p className="text-xs text-muted-foreground">Clips found</p></div>
           </div>

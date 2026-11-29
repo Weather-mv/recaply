@@ -46,10 +46,10 @@ export function CamBoxEditor({ getVideo, value, detected, onSave, onClose }: Pro
         ctx.fillRect(0, y + h, CW, H - y - h);
         ctx.fillRect(0, y, x, h);
         ctx.fillRect(x + w, y, CW - x - w, h);
-        ctx.strokeStyle = "#3984ff";
+        ctx.strokeStyle = "#ff8a3d";
         ctx.lineWidth = 4;
         ctx.strokeRect(x, y, w, h);
-        ctx.fillStyle = "#3984ff";
+        ctx.fillStyle = "#ff8a3d";
         ctx.font = "700 22px system-ui, sans-serif";
         ctx.fillText("Facecam", x + 8, Math.max(26, y - 10));
       }

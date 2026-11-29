@@ -43,7 +43,7 @@ _cookies_lock = threading.Lock()
 COOKIE_COPY_MAX_AGE = 6 * 3600       # per-call copies older than this are removed (a long download keeps its own)
 NETSCAPE_HEADER = "# Netscape HTTP Cookie File"
 COOKIES_HOWTO = ("Export it again with the \"Get cookies.txt LOCALLY\" browser extension (on youtube.com, "
-                 "logged in) and replace cookies.txt. Until then Clipforge works without cookies.")
+                 "logged in) and replace cookies.txt. Until then Kinoflow works without cookies.")
 
 
 def cookie_copy():

@@ -21,16 +21,16 @@ from captions import chunk_words
 # Style presets (the editor's six, same values as static/editor.js, plus three more)
 PRESETS: dict[str, dict] = {
     "bold": {"label": "Bold", "per": 3, "size": 84, "upper": True, "color": "#ffffff", "hi": "#ffd21f",
-             "hi_mode": "color", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 7, "bg": "#000000",
+             "hi_mode": "color", "hi_bg": "#ff6a00", "stroke": "#000000", "stroke_w": 7, "bg": "#000000",
              "bg_op": 0, "pop": True},
     "box": {"label": "Box", "per": 2, "size": 80, "upper": True, "color": "#ffffff", "hi": "#ffffff",
-            "hi_mode": "box", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 0, "bg": "#000000",
+            "hi_mode": "box", "hi_bg": "#ff6a00", "stroke": "#000000", "stroke_w": 0, "bg": "#000000",
             "bg_op": 0, "pop": True},
     "single": {"label": "One word", "per": 1, "size": 110, "upper": True, "color": "#ffffff", "hi": "#ffffff",
-               "hi_mode": "none", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 9, "bg": "#000000",
+               "hi_mode": "none", "hi_bg": "#ff6a00", "stroke": "#000000", "stroke_w": 9, "bg": "#000000",
                "bg_op": 0, "pop": True},
     "neon": {"label": "Neon", "per": 3, "size": 80, "upper": True, "color": "#ffffff", "hi": "#3dff8a",
-             "hi_mode": "color", "hi_bg": "#0865ff", "stroke": "#0a0a0a", "stroke_w": 8, "bg": "#000000",
+             "hi_mode": "color", "hi_bg": "#ff6a00", "stroke": "#0a0a0a", "stroke_w": 8, "bg": "#000000",
              "bg_op": 0, "pop": True, "motion": "stagger"},
     # the three named styles of the studio: a bouncing yellow word, plain white text, words popping in neon
     "bold_yellow": {"label": "Bold & Yellow", "per": 3, "size": 88, "upper": True, "color": "#ffffff", "hi": "#ffe500",
@@ -40,13 +40,13 @@ PRESETS: dict[str, dict] = {
                       "hi_mode": "none", "hi_bg": "#ffffff", "stroke": "#000000", "stroke_w": 3, "bg": "#000000",
                       "bg_op": 0, "pop": False, "motion": "none"},
     "clean": {"label": "Clean", "per": 5, "size": 62, "upper": False, "color": "#ffffff", "hi": "#ffd21f",
-              "hi_mode": "color", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 4, "bg": "#000000",
+              "hi_mode": "color", "hi_bg": "#ff6a00", "stroke": "#000000", "stroke_w": 4, "bg": "#000000",
               "bg_op": 0, "pop": False},
     "subtitle": {"label": "Subtitle", "per": 7, "size": 52, "upper": False, "color": "#ffffff", "hi": "#ffffff",
-                 "hi_mode": "none", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 0, "bg": "#000000",
+                 "hi_mode": "none", "hi_bg": "#ff6a00", "stroke": "#000000", "stroke_w": 0, "bg": "#000000",
                  "bg_op": 0.62, "pop": False},
     "karaoke": {"label": "Karaoke", "per": 4, "size": 76, "upper": False, "color": "#ffffff", "hi": "#2ee6ff",
-                "hi_mode": "color", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 6, "bg": "#000000",
+                "hi_mode": "color", "hi_bg": "#ff6a00", "stroke": "#000000", "stroke_w": 6, "bg": "#000000",
                 "bg_op": 0, "pop": True},
     "punch": {"label": "Punch", "per": 2, "size": 96, "upper": True, "color": "#ffffff", "hi": "#ffffff",
               "hi_mode": "box", "hi_bg": "#ff3d6e", "stroke": "#000000", "stroke_w": 6, "bg": "#000000",
@@ -54,7 +54,7 @@ PRESETS: dict[str, dict] = {
     # measured on the reference reels (GTA / streamer clips): two words at a time, big white capitals with a
     # heavy outline, the spoken word in green and keywords in yellow, popping in with a bounce
     "viral": {"label": "Viral", "per": 2, "size": 94, "upper": True, "color": "#ffffff", "hi": "#3dff8a",
-              "hi_mode": "color", "hi_bg": "#0865ff", "stroke": "#000000", "stroke_w": 9, "bg": "#000000",
+              "hi_mode": "color", "hi_bg": "#ff6a00", "stroke": "#000000", "stroke_w": 9, "bg": "#000000",
               "bg_op": 0, "pop": True, "motion": "bounce", "kw": "#ffe14d"},
     "marker": {"label": "Marker", "per": 3, "size": 78, "upper": False, "color": "#111111", "hi": "#111111",
                "hi_mode": "box", "hi_bg": "#ffe14d", "stroke": "#ffffff", "stroke_w": 0, "bg": "#ffffff",
@@ -259,7 +259,7 @@ def context_layer(text: str, fmt: str, W: int, H: int, duration: float = CONTEXT
     return L
 
 
-def hook_layer(text: str, fmt: str, W: int, H: int, accent: str = "#0865ff", duration: float = 3.0,
+def hook_layer(text: str, fmt: str, W: int, H: int, accent: str = "#ff6a00", duration: float = 3.0,
                font: str | None = None, start: float = 0.0, color: str = "#ffffff") -> dict | None:
     """On-screen hook for the first seconds: bold text on a coloured box near the top (inside the safe zone)."""
     text = " ".join((text or "").split())[:90]

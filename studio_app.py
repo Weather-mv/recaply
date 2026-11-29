@@ -153,7 +153,7 @@ def create_project():
         if body.get("live_only") and status == "ended":
             # the Live page, with a broadcast that has already ended: it's a video now, so clip it as one
             jid = clip_routes._start(text, opts, title="")
-            return jsonify({"id": jid, "ended": True, "message": "That stream has ended, so Clipforge is clipping it as a video."})
+            return jsonify({"id": jid, "ended": True, "message": "That stream has ended, so Kinoflow is clipping it as a video."})
         if body.get("live_only"):                    # the Live page: never start a normal project from a link that isn't live
             return jsonify({"error": "That link isn't live right now. Paste it on the Projects page to clip it as a video, "
                                      "or use a channel link (twitch.tv/name, kick.com/name) to wait for it to go live."}), 400
@@ -177,7 +177,7 @@ def _can_configure() -> bool:
 def user_settings_api():
     """The Settings page: which AI keys are set (never their values), the provider order, and what will be used."""
     if not _can_configure():
-        return jsonify({"error": "Settings can only be changed on the PC that runs Clipforge."}), 403
+        return jsonify({"error": "Settings can only be changed on the PC that runs Kinoflow."}), 403
     problems = {}
     if request.method == "POST":
         body = request.get_json(force=True, silent=True) or {}
@@ -192,7 +192,7 @@ def storage_api():
     POST {"days"} saves how many days finished projects are kept (0 = forever)."""
     from recaply import cleanup
     if not _can_configure():
-        return jsonify({"error": "Storage can only be managed on the PC that runs Clipforge."}), 403
+        return jsonify({"error": "Storage can only be managed on the PC that runs Kinoflow."}), 403
     if request.method == "POST":
         try:
             cleanup.set_days((request.get_json(force=True, silent=True) or {}).get("days", 0))
@@ -212,7 +212,7 @@ def storage_clean():
     """Delete finished projects older than {"days"} (and caches nothing uses) right now."""
     from recaply import cleanup
     if not _can_configure():
-        return jsonify({"error": "Storage can only be managed on the PC that runs Clipforge."}), 403
+        return jsonify({"error": "Storage can only be managed on the PC that runs Kinoflow."}), 403
     try:
         days = int((request.get_json(force=True, silent=True) or {}).get("days", 0))
     except (TypeError, ValueError):
@@ -228,7 +228,7 @@ def storage_clean_legacy():
     """Delete the previous version's files (old recaps, the classic editor's files)."""
     from recaply import cleanup
     if not _can_configure():
-        return jsonify({"error": "Storage can only be managed on the PC that runs Clipforge."}), 403
+        return jsonify({"error": "Storage can only be managed on the PC that runs Kinoflow."}), 403
     return jsonify({"ok": True, "freed": cleanup.clean_legacy(), "usage": cleanup.usage()})
 
 
@@ -236,7 +236,7 @@ def storage_clean_legacy():
 def user_settings_test():
     """One tiny request to a provider, so the user knows its key works. Says why when it doesn't."""
     if not _can_configure():
-        return jsonify({"error": "Settings can only be changed on the PC that runs Clipforge."}), 403
+        return jsonify({"error": "Settings can only be changed on the PC that runs Kinoflow."}), 403
     name = str((request.get_json(force=True, silent=True) or {}).get("provider") or "").lower()
     if name == "ollama":
         st = ollama_status()

@@ -1,5 +1,5 @@
 """
-app.py: Clipforge itself. In the Windows app (desktop.py) it serves the app's window from 127.0.0.1 and
+app.py: Kinoflow itself. In the Windows app (desktop.py) it serves the app's window from 127.0.0.1 and
 accounts come from the online service (desktop_auth.py); it can also run as a self-hosted web app with
 local accounts (auth.py).
 
@@ -147,9 +147,9 @@ if __name__ == "__main__":
     try:
         from waitress import serve
     except ImportError:
-        print(f"Clipforge (dev server) is running. Open http://{shown}:{port} in your browser.")
+        print(f"Kinoflow (dev server) is running. Open http://{shown}:{port} in your browser.")
         app.run(host=host, port=port, debug=False, threaded=True)
     else:
-        print(f"Clipforge is running. Open http://{shown}:{port} in your browser.")
+        print(f"Kinoflow is running. Open http://{shown}:{port} in your browser.")
         serve(app, host=host, port=port, threads=env_int("RECAPLY_THREADS", 16),
-              channel_timeout=300, ident="Clipforge")
+              channel_timeout=300, ident="Kinoflow")

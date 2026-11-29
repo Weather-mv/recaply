@@ -166,7 +166,7 @@ def teaser_seconds() -> float:
 
 
 def _add_teaser(source: str, body: str, doc: dict, video_only: list, meta: dict, assets: str, edit_dir: str,
-                clip: dict, accent: str = "#0865ff", font: str | None = None) -> str:
+                clip: dict, accent: str = "#ff6a00", font: str | None = None) -> str:
     """Put the 3 s cinematic teaser in front of `body`. Returns the new file (body is replaced by it)."""
     import subprocess
 

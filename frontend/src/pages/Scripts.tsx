@@ -72,7 +72,7 @@ function NetIcon({ network, className }: { network: string; className?: string }
 function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
-      className={cn("w-full rounded-lg border border-input bg-white/[.03] px-3 py-2 text-sm leading-relaxed placeholder:text-muted-foreground/70 focus-visible:border-primary/60", className)}
+      className={cn("w-full rounded-lg border border-input bg-ink/[.03] px-3 py-2 text-sm leading-relaxed placeholder:text-muted-foreground/70 focus-visible:border-primary/60", className)}
       {...props}
     />
   );
@@ -147,7 +147,7 @@ function NewScript({ opts, onMade }: { opts: Options; onMade: (s: Script) => voi
                 return (
                   <button key={k} type="button" onClick={() => setPlatform(k)} aria-pressed={platform === k}
                     className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
-                      platform === k ? "border-primary bg-primary/10 text-foreground" : "border-input hover:bg-white/[.06]")}>
+                      platform === k ? "border-primary bg-primary/10 text-foreground" : "border-input hover:bg-ink/[.06]")}>
                     <NetIcon network={x.network} /> {x.label}
                   </button>
                 );
@@ -240,7 +240,7 @@ function VoicePanel({ opts, onClose }: { opts: Options; onClose: () => void }) {
 function ScoreBar({ value }: { value?: number }) {
   const v = Math.max(0, Math.min(100, value ?? 0));
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[.08]" aria-hidden>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink/[.08]" aria-hidden>
       <div className={cn("h-full rounded-full", v >= 70 ? "bg-emerald-500" : v >= 50 ? "bg-amber-500" : "bg-red-500")} style={{ width: `${v}%` }} />
     </div>
   );
@@ -575,7 +575,7 @@ function Editor({ script, opts, onSaved, onCreated, onDeleted }: {
         <div className="space-y-3">
           <div>
             <p className="mb-1.5 text-sm font-medium text-muted-foreground">What people see before “more”</p>
-            <div className="rounded-lg border bg-white/[.03] p-3 text-[15px]">
+            <div className="rounded-lg border bg-ink/[.03] p-3 text-[15px]">
               <span className="whitespace-pre-wrap">{fold.split("\n").slice(0, 2).join("\n")}</span>
               {s.caption.length > fold.length && <span className="text-muted-foreground">… more</span>}
             </div>
@@ -679,7 +679,7 @@ export default function Scripts() {
               const p = byId[x.platform];
               return (
                 <button key={x.id} type="button" onClick={() => setParams({ id: String(x.id) })}
-                  className={cn("surface block w-full rounded-xl p-3 text-left transition-colors hover:bg-white/[.06]", current?.id === x.id && "ring-2 ring-primary")}>
+                  className={cn("surface block w-full rounded-xl p-3 text-left transition-colors hover:bg-ink/[.06]", current?.id === x.id && "ring-2 ring-primary")}>
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     {p && <NetIcon network={p.network} className="size-3.5" />} {p?.label ?? x.platform}
                     <span className="ml-auto">{new Date(x.updated * 1000).toLocaleDateString()}</span>

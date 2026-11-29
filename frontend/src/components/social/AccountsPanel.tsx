@@ -132,7 +132,7 @@ export function AccountsPanel({ networks, accounts, reload }: { networks: Networ
                 ) : (
                   <div className="rounded-lg border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
                     <p className="font-medium text-foreground">Setup needed</p>
-                    <p className="mt-1">Create a developer app, then add <code className="rounded bg-secondary px-1">{n.env}</code> to the .env file and restart Clipforge.</p>
+                    <p className="mt-1">Create a developer app, then add <code className="rounded bg-secondary px-1">{n.env}</code> to the .env file and restart Kinoflow.</p>
                     <p className="mt-1 break-all">Redirect URL: <code className="rounded bg-secondary px-1">{n.redirect_uri}</code></p>
                     <a href={n.setup_url} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex items-center gap-1 font-medium text-primary hover:underline">
                       Open the developer portal <ExternalLink className="size-3.5" />

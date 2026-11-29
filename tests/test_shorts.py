@@ -184,12 +184,12 @@ def test_wide_output_passes_through():
 def test_brand_kit_is_cleaned_and_round_trips():
     kit = brand.BrandKit(accent="red", logo_size=9, logo_pos="middle", caption_style="nope", font="wingdings")
     c = kit.clean()
-    assert c.accent == "#0865ff" and c.logo_size == 0.4 and c.logo_pos == "tr"
+    assert c.accent == "#ff6a00" and c.logo_size == 0.4 and c.logo_pos == "tr"
     assert c.caption_style == "bold" and c.font == "default"
     saved = brand.save("tester", brand.BrandKit(accent="#ff0000", caption_style="karaoke", logo_pos="bl"))
     again = brand.load("tester")
     assert again.accent == "#ff0000" and again.caption_style == "karaoke" and again.logo_pos == "bl"
-    assert saved.logo is False and brand.load("someone-else").accent == "#0865ff"
+    assert saved.logo is False and brand.load("someone-else").accent == "#ff6a00"
 
 
 def test_brand_logo_and_stage(tmp_path):

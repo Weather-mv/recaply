@@ -60,23 +60,23 @@ export default function Projects() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects" className="h-9 w-full rounded-lg border border-input bg-white/[.03] pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary/60" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects" aria-label="Search projects" className="h-9 w-full rounded-lg border border-input bg-ink/[.03] pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus-visible:border-primary/60" />
             </div>
-            <div role="tablist" aria-label="Filter" className="flex rounded-lg border bg-white/[.03] p-0.5">
+            <div role="tablist" aria-label="Filter" className="flex rounded-lg border bg-ink/[.03] p-0.5">
               {FILTERS.map((f) => (
-                <button key={f.key} role="tab" aria-selected={filter === f.key} type="button" onClick={() => setFilter(f.key)} className={cn("rounded-md px-3 py-1 text-sm font-medium transition-colors", filter === f.key ? "bg-white/[.09] text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                <button key={f.key} role="tab" aria-selected={filter === f.key} type="button" onClick={() => setFilter(f.key)} className={cn("rounded-md px-3 py-1 text-sm font-medium transition-colors", filter === f.key ? "bg-ink/[.09] text-foreground" : "text-muted-foreground hover:text-foreground")}>
                   {f.label}
                 </button>
               ))}
             </div>
-            <div className="ml-auto flex rounded-lg border bg-white/[.03] p-0.5" role="group" aria-label="View">
-              <button type="button" aria-label="Table view" aria-pressed={view === "table"} onClick={() => choose("table")} className={cn("grid size-8 place-items-center rounded-md", view === "table" ? "bg-white/[.09]" : "text-muted-foreground hover:text-foreground")}><Rows3 className="size-4" /></button>
-              <button type="button" aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => choose("grid")} className={cn("grid size-8 place-items-center rounded-md", view === "grid" ? "bg-white/[.09]" : "text-muted-foreground hover:text-foreground")}><LayoutGrid className="size-4" /></button>
+            <div className="ml-auto flex rounded-lg border bg-ink/[.03] p-0.5" role="group" aria-label="View">
+              <button type="button" aria-label="Table view" aria-pressed={view === "table"} onClick={() => choose("table")} className={cn("grid size-8 place-items-center rounded-md", view === "table" ? "bg-ink/[.09]" : "text-muted-foreground hover:text-foreground")}><Rows3 className="size-4" /></button>
+              <button type="button" aria-label="Grid view" aria-pressed={view === "grid"} onClick={() => choose("grid")} className={cn("grid size-8 place-items-center rounded-md", view === "grid" ? "bg-ink/[.09]" : "text-muted-foreground hover:text-foreground")}><LayoutGrid className="size-4" /></button>
             </div>
           </div>
 
           {loading && !projects ? (
-            <div className="space-y-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-white/[.04]" />)}</div>
+            <div className="space-y-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-ink/[.04]" />)}</div>
           ) : !rows.length ? (
             <div className="surface grid place-items-center gap-3 rounded-2xl p-12 text-center">
               <span className="grid size-12 place-items-center rounded-2xl bg-primary/15"><Clapperboard className="size-6 text-primary" /></span>
@@ -88,7 +88,7 @@ export default function Projects() {
           ) : (
             <div className="surface overflow-hidden rounded-2xl">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-muted-foreground">
+                <thead className="border-b border-ink/10 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="py-2.5 pl-4 pr-3 font-medium">Video</th>
                     <th className="px-3 font-medium">Status</th>

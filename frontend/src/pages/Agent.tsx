@@ -354,7 +354,7 @@ export default function Agent() {
       setRuns(r.runs);
       setErr("");
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "Couldn't reach Clipforge.");
+      setErr(e instanceof ApiError ? e.message : "Couldn't reach Kinoflow.");
     }
   }, []);
   useEffect(() => {

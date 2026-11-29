@@ -90,7 +90,7 @@ export function ProjectCard({ p }: { p: Project }) {
 export function ProjectRow({ p }: { p: Project }) {
   const active = isActive(p);
   return (
-    <tr className="group relative border-b border-white/[.06] last:border-0 hover:bg-white/[.03]">
+    <tr className="group relative border-b border-ink/[.06] last:border-0 hover:bg-ink/[.03]">
       <td className="w-[44%] min-w-[15rem] py-2.5 pl-4 pr-3">
         <Link to={`/p/${p.id}`} className="flex items-center gap-3 focus-visible:outline-none">
           <Thumb p={p} className="aspect-video w-28 shrink-0 rounded-md" />
@@ -115,8 +115,8 @@ export function ProjectRow({ p }: { p: Project }) {
       <td className="w-24 pr-4 text-right">
         {p.state === "ready" && (
           <span className="inline-flex gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-            <Tip text="Open in Studio"><Link to={`/p/${p.id}`} aria-label={`Open ${p.title || "project"}`} className="grid size-8 place-items-center rounded-lg hover:bg-white/10"><ExternalLink className="size-4" /></Link></Tip>
-            <Tip text="Edit clips"><Link to={`/p/${p.id}`} aria-label={`Edit ${p.title || "project"}`} className="grid size-8 place-items-center rounded-lg hover:bg-white/10"><Pencil className="size-4" /></Link></Tip>
+            <Tip text="Open in Studio"><Link to={`/p/${p.id}`} aria-label={`Open ${p.title || "project"}`} className="grid size-8 place-items-center rounded-lg hover:bg-ink/10"><ExternalLink className="size-4" /></Link></Tip>
+            <Tip text="Edit clips"><Link to={`/p/${p.id}`} aria-label={`Edit ${p.title || "project"}`} className="grid size-8 place-items-center rounded-lg hover:bg-ink/10"><Pencil className="size-4" /></Link></Tip>
           </span>
         )}
       </td>

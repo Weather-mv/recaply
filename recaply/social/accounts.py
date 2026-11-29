@@ -1,5 +1,5 @@
 """
-Connected social accounts: one row per account, owned by one Clipforge user.
+Connected social accounts: one row per account, owned by one Kinoflow user.
 
 Tokens are stored encrypted (see crypto.py) and never leave the server: the
 API returns accounts without them. `access_token(id)` hands a publisher a

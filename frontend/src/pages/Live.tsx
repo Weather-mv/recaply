@@ -110,7 +110,7 @@ function CommandBar({ profiles, onAdded }: { profiles: { key: string; label: str
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 text-xs text-muted-foreground">
-        <span>Clipforge records the stream, catches big moments and cuts them for you.</span>
+        <span>Kinoflow records the stream, catches big moments and cuts them for you.</span>
         <span className="flex items-center gap-1.5"><StatusDot tone="gray" /> Offline channels are watched until they go live</span>
       </div>
       {error && <p role="alert" className="flex items-center gap-2 px-2 text-sm font-medium text-destructive"><AlertCircle className="size-4" /> {error}</p>}
@@ -148,7 +148,7 @@ function HypeBar({ score, active }: { score: number; active: boolean }) {
         <span className="font-medium text-muted-foreground">Hype right now</span>
         <span className="font-semibold tabular-nums">{Math.round(score * 100)}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-white/[.07]" role="meter" aria-label="Hype right now" aria-valuemin={0} aria-valuemax={1} aria-valuenow={score}>
+      <div className="h-2 overflow-hidden rounded-full bg-ink/[.07]" role="meter" aria-label="Hype right now" aria-valuemin={0} aria-valuemax={1} aria-valuenow={score}>
         <div className={cn("h-full rounded-full transition-[width] duration-700", active ? "bg-hype" : "bg-zinc-600")} style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -158,7 +158,7 @@ function HypeBar({ score, active }: { score: number; active: boolean }) {
 function Moment({ c }: { c: LiveClip }) {
   const signals = Object.entries(c.signals ?? {}).sort((a, b) => b[1] - a[1]).slice(0, 2);
   return (
-    <li className="flex items-center gap-2 rounded-lg bg-white/[.03] px-2.5 py-1.5 text-xs">
+    <li className="flex items-center gap-2 rounded-lg bg-ink/[.03] px-2.5 py-1.5 text-xs">
       <span className="font-semibold tabular-nums">{c.clock}</span>
       {c.manual ? (
         <span className="inline-flex items-center gap-1 text-muted-foreground"><Scissors className="size-3" /> by you</span>
@@ -231,9 +231,9 @@ function Channel({ ch, onChange }: { ch: LiveChannel; onChange: () => void }) {
         <HypeBar score={ch.score} active={recording} />
 
         <dl className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-lg bg-white/[.03] px-2 py-2"><dt className="text-[11px] text-muted-foreground">Moments</dt><dd className="text-lg font-semibold tabular-nums">{ch.spikes}</dd></div>
-          <div className="rounded-lg bg-white/[.03] px-2 py-2"><dt className="text-[11px] text-muted-foreground">Buffer</dt><dd className="text-lg font-semibold tabular-nums">{ch.buffer_mb.toFixed(0)}<span className="text-xs font-normal text-muted-foreground"> MB</span></dd></div>
-          <div className="rounded-lg bg-white/[.03] px-2 py-2">
+          <div className="rounded-lg bg-ink/[.03] px-2 py-2"><dt className="text-[11px] text-muted-foreground">Moments</dt><dd className="text-lg font-semibold tabular-nums">{ch.spikes}</dd></div>
+          <div className="rounded-lg bg-ink/[.03] px-2 py-2"><dt className="text-[11px] text-muted-foreground">Buffer</dt><dd className="text-lg font-semibold tabular-nums">{ch.buffer_mb.toFixed(0)}<span className="text-xs font-normal text-muted-foreground"> MB</span></dd></div>
+          <div className="rounded-lg bg-ink/[.03] px-2 py-2">
             <dt className="text-[11px] text-muted-foreground">Chat</dt>
             <dd className="flex h-7 items-center justify-center gap-1 text-sm font-semibold">
               {ch.chat ? (ch.chat.connected ? <><Wifi className="size-4 text-emerald-400" /> {ch.chat.messages}</> : <WifiOff className="size-4 text-muted-foreground" />) : <span className="text-muted-foreground">off</span>}
@@ -242,7 +242,7 @@ function Channel({ ch, onChange }: { ch: LiveChannel; onChange: () => void }) {
         </dl>
 
         <div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/[.07]" role="meter" aria-label="Buffer size" aria-valuemin={0} aria-valuemax={ch.buffer_limit_mb} aria-valuenow={ch.buffer_mb}>
+          <div className="h-1.5 overflow-hidden rounded-full bg-ink/[.07]" role="meter" aria-label="Buffer size" aria-valuemin={0} aria-valuemax={ch.buffer_limit_mb} aria-valuenow={ch.buffer_mb}>
             <div className={cn("h-full rounded-full", pct > 0.9 ? "bg-amber-400" : "bg-primary/70")} style={{ width: `${pct * 100}%` }} />
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
@@ -252,7 +252,7 @@ function Channel({ ch, onChange }: { ch: LiveChannel; onChange: () => void }) {
         </div>
 
         {/* quick-action toolbar */}
-        <div role="group" aria-label={`Clip the last seconds of ${ch.name}`} className="flex items-center rounded-xl border bg-white/[.03] p-1">
+        <div role="group" aria-label={`Clip the last seconds of ${ch.name}`} className="flex items-center rounded-xl border bg-ink/[.03] p-1">
           <span className="flex items-center gap-1.5 px-2.5 text-xs font-semibold text-muted-foreground"><Scissors className="size-3.5" /> Clip last</span>
           {CLIP_LENGTHS.map((s) => (
             <button
@@ -336,7 +336,7 @@ export default function Live() {
         {unavailable ? (
           <div className="surface rounded-2xl p-10 text-center">
             <p className="text-lg font-semibold">Live mode isn't available here</p>
-            <p className="mt-1 text-sm text-muted-foreground">Recording needs the PC that runs Clipforge. Open Clipforge on that computer to use it.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Recording needs the PC that runs Kinoflow. Open Kinoflow on that computer to use it.</p>
           </div>
         ) : (
           <>
@@ -353,7 +353,7 @@ export default function Live() {
               <div className="surface grid place-items-center gap-3 rounded-2xl p-14 text-center">
                 <span className="grid size-14 place-items-center rounded-2xl bg-primary/15"><Radio className="size-7 text-primary" /></span>
                 <p className="text-lg font-semibold">No streams yet</p>
-                <p className="max-w-sm text-sm text-muted-foreground">Paste a live link above. If the channel is offline, Clipforge waits and starts when it goes live.</p>
+                <p className="max-w-sm text-sm text-muted-foreground">Paste a live link above. If the channel is offline, Kinoflow waits and starts when it goes live.</p>
               </div>
             )}
           </>

@@ -7,6 +7,6 @@ Vendored from https://github.com/Jakeschincariol/instagram-agent-skill (MIT, see
   detect.py     five checks for how machine-written a draft reads
   hooks.json    26 hook formulas with templates, examples, on-screen versions and traps
 
-The files are kept as they were published so they can be updated from upstream; Clipforge's own code
+The files are kept as they were published so they can be updated from upstream; Kinoflow's own code
 in recaply/script wraps them for every platform, not only Instagram.
 """
