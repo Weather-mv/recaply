@@ -12,7 +12,8 @@ import os
 import zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-FILES = ["accounts.py", "auth.py", "cloud.py", "cloud_api.py", "config.py", "webutil.py", "requirements-cloud.txt"]
+FILES = ["accounts.py", "auth.py", "cloud.py", "cloud_api.py", "config.py", "dev_routes.py", "webutil.py",
+         "requirements-cloud.txt"]
 FOLDERS = ["templates", "static"]
 NEVER = ("cookies", ".env", ".db", ".secret_key", "session.bin")
 OUT = os.path.join(ROOT, "dist", "recaply-cloud.zip")

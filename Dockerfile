@@ -1,4 +1,4 @@
-# Recaply's online service (cloud.py): the website, accounts, plans, payments
+# Kinoflow's online service (cloud.py): the website, accounts, plans, payments
 # and the API the Windows app signs in through. No video work happens here,
 # so the image is small and needs no ffmpeg.
 FROM python:3.13-slim
@@ -6,7 +6,7 @@ FROM python:3.13-slim
 WORKDIR /app
 COPY requirements-cloud.txt .
 RUN pip install --no-cache-dir -r requirements-cloud.txt
-COPY accounts.py auth.py cloud.py cloud_api.py config.py webutil.py ./
+COPY accounts.py auth.py cloud.py cloud_api.py config.py dev_routes.py webutil.py ./
 COPY templates ./templates
 COPY static ./static
 

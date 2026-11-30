@@ -16,6 +16,7 @@ cloud_data/
 dist/
 build/work/
 build/stage/
+build/last_build.log
 build/cache/
 
 # Build logs and test output

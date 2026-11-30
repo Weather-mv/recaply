@@ -1,5 +1,5 @@
-/* Recaply design system — shared by the website and the product.
-   Brand: electric blue (#0865ff) on clean white / deep black, Plus Jakarta Sans,
+/* Kinoflow design system — shared by the website and the product.
+   Brand: orange (#ff6a00) on clean white / deep black, Plus Jakarta Sans,
    generous radii and soft shadows. Light and dark themes share every token:
    <html data-theme="light|dark"> (set before paint by the inline script in
    _theme.html, from the saved choice or the system setting).
@@ -10,22 +10,22 @@
 
 :root, :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f8f8f8;         --bg-rgb: 248 248 248;
+  --bg: #ffffff;         --bg-rgb: 255 255 255;
   --bg-2: #ffffff;
   --ink: 10 10 12;       --on-ink: #ffffff;   --on-ink-rgb: 255 255 255;
   --text: #0a0a0c;
   --muted: #616161;
   --faint: #8d8d93;
   --surface: #ffffff;
-  --surface-2: #f4f4f6;
-  --surface-3: #ececf0;
+  --surface-2: #fff6ef;
+  --surface-3: #ffeadb;
   --surface-solid: #ffffff;
   --panel-rgb: 255 255 255;
   --fill: rgb(10 10 12 / .04);
   --fill-2: rgb(10 10 12 / .08);
   --line: rgb(10 10 12 / .08);
   --line-2: rgb(10 10 12 / .16);
-  --glass: rgb(248 248 248 / .78);
+  --glass: rgb(255 255 255 / .8);
   --scrim: 12 14 20;
   --shadow: 0 1px 2px rgb(16 24 40 / .04), 0 4px 16px rgb(16 24 40 / .05), inset 0 0 0 1px rgb(10 10 12 / .06);
   --shadow-hi: 0 2px 6px rgb(16 24 40 / .06), 0 18px 48px rgb(16 24 40 / .12), inset 0 0 0 1px rgb(10 10 12 / .08);
@@ -36,22 +36,22 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #08080a;         --bg-rgb: 8 8 10;
-  --bg-2: #0e0e11;
+  --bg: #050505;         --bg-rgb: 5 5 5;
+  --bg-2: #0b0b0b;
   --ink: 255 255 255;    --on-ink: #0a0a0c;   --on-ink-rgb: 10 10 12;
   --text: #ffffff;
   --muted: #a7a7ae;
   --faint: #74747c;
-  --surface: #131316;
-  --surface-2: #1a1a1e;
-  --surface-3: #222227;
-  --surface-solid: #131316;
-  --panel-rgb: 22 22 26;
+  --surface: #111111;
+  --surface-2: #181818;
+  --surface-3: #212121;
+  --surface-solid: #111111;
+  --panel-rgb: 20 20 20;
   --fill: rgb(255 255 255 / .05);
   --fill-2: rgb(255 255 255 / .10);
   --line: rgb(255 255 255 / .08);
   --line-2: rgb(255 255 255 / .18);
-  --glass: rgb(8 8 10 / .72);
+  --glass: rgb(5 5 5 / .72);
   --scrim: 0 0 0;
   --shadow: inset 0 0 0 1px rgb(255 255 255 / .07), 0 8px 24px rgb(0 0 0 / .25);
   --shadow-hi: inset 0 0 0 1px rgb(255 255 255 / .16), 0 24px 60px rgb(0 0 0 / .5);
@@ -62,19 +62,19 @@
 
 :root {
   /* brand */
-  --accent: #0865ff;     --accent-rgb: 8 101 255;
-  --accent-hi: #3984ff;
-  --accent-deep: #0101db;
+  --accent: #ff6a00;     --accent-rgb: 255 106 0;
+  --accent-hi: #ff8a3d;
+  --accent-deep: #e04e00;
   --accent-tx: var(--text);
-  --accent-2: #0865ff;
-  --accent-2-bg: rgb(8 101 255 / .12);
-  --glow-hi: #6ea4ff;
-  --hot: #ff7442;        --hot-rgb: 255 116 66;     /* ACE / highlights */
+  --accent-2: #ff6a00;
+  --accent-2-bg: rgb(255 106 0 / .12);
+  --glow-hi: #ffb27a;
+  --hot: #f5a400;        --hot-rgb: 245 164 0;      /* highlights (amber, apart from the orange brand) */
   --danger: #e64240;     --danger-rgb: 230 66 64;
   --ok: #12b76a;
-  --on-accent: #ffffff;
-  --grad: linear-gradient(90deg, #3984ff, #0865ff);
-  --grad-d: linear-gradient(135deg, #3984ff 0%, #0865ff 55%, #0101db 100%);
+  --on-accent: #0b0b0b;   /* dark text on orange: white is only ~3:1 */
+  --grad: linear-gradient(90deg, #ff8a3d, #ff6a00);
+  --grad-d: linear-gradient(135deg, #ff8a3d 0%, #ff6a00 55%, #e04e00 100%);
   --inner: rgb(var(--ink) / .05);
   --wash: rgb(var(--ink) / .04);
   --wash-2: rgb(var(--accent-rgb) / .22);
@@ -155,7 +155,7 @@ input[type=range] { accent-color: var(--accent); }
 /* account menu */
 .menu { position: relative; }
 .avatar { width: 42px; height: 42px; border-radius: 99px; border: 1px solid var(--line); cursor: pointer; padding: 0;
-  background: var(--grad-d); color: #fff; font-weight: 700; font-size: 16px; display: grid; place-items: center; }
+  background: var(--grad-d); color: var(--on-accent); font-weight: 700; font-size: 16px; display: grid; place-items: center; }
 .menu-pop { position: absolute; right: 0; top: calc(100% + 10px); min-width: 260px; padding: 8px; z-index: 40;
   background: var(--surface-solid); border-radius: 18px; box-shadow: var(--shadow-hi);
   opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none; transition: opacity .2s var(--ease), transform .25s var(--ease); }
@@ -172,7 +172,7 @@ input[type=range] { accent-color: var(--accent); }
 .usage { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 99px; font-size: 14px; font-weight: 600;
   border: 1px solid var(--line); background: var(--surface); color: var(--text); white-space: nowrap; }
 .usage:hover { color: var(--text); border-color: var(--line-2); }
-.usage .plan { padding: 2px 9px; border-radius: 99px; font-size: 13px; background: var(--accent); color: #fff; }
+.usage .plan { padding: 2px 9px; border-radius: 99px; font-size: 13px; background: var(--accent); color: var(--on-accent); }
 .usage .plan.free { background: var(--fill-2); color: var(--text); }
 .usage.low { border-color: rgb(var(--hot-rgb) / .5); }
 
@@ -199,7 +199,7 @@ select.field option { background: var(--surface-solid); color: var(--text); }
 /* buttons: solid blue pill (primary) and neutral pill (secondary) */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; cursor: pointer;
-  background: var(--accent); color: #fff; border: 1px solid transparent; border-radius: 99px; padding: 12px 22px;
+  background: var(--accent); color: var(--on-accent); border: 1px solid transparent; border-radius: 99px; padding: 12px 22px;
   font-family: var(--body); font-size: 16px; font-weight: 600; letter-spacing: -0.005em; text-decoration: none;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 6px 18px -6px rgb(var(--accent-rgb) / .6);
   transition: transform .3s var(--spring), box-shadow .3s var(--ease), background .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease);

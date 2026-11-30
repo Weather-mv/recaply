@@ -1,4 +1,4 @@
-"""Draw the Recaply logo (blue tile, replay arrow, play triangle) as a Windows .ico."""
+"""Draw the Kinoflow logo (blue tile, replay arrow, play triangle) as a Windows .ico."""
 import math
 import os
 import sys
@@ -10,7 +10,7 @@ S = 1024                                   # drawn big, scaled down for each ico
 
 def logo():
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    # gradient tile: #3984ff (top-left) to #0101db (bottom-right)
+    # gradient tile: #ff8a3d (top-left) to #e04e00 (bottom-right)
     grad = Image.new("RGBA", (S, S))
     px = grad.load()
     a, b = (0x39, 0x84, 0xff), (0x01, 0x01, 0xdb)
