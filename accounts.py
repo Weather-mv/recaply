@@ -228,6 +228,19 @@ def set_password(uid, password):
                     (generate_password_hash(password), uid))
 
 
+def admin_reset_password(admin, uid):
+    """Developer mode only: sets a fresh random password, signs the user out everywhere, and
+    returns it once so the developer can hand it to the user. The old password is never read or
+    shown -- there's nothing to read, since only its hash is ever stored."""
+    user = get(uid)
+    if not user:
+        raise ValueError("Unknown user.")
+    new_password = secrets.token_urlsafe(9)   # 12 chars, well past PASSWORD_MIN
+    set_password(uid, new_password)
+    log_action(admin, user, "password reset", "")   # never log the password itself
+    return new_password
+
+
 def update(uid, **fields):
     allowed = {"name", "plan", "plan_status", "period_ends", "stripe_customer", "stripe_sub", "trial_ends"}
     fields = {k: v for k, v in fields.items() if k in allowed}

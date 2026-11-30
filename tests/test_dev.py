@@ -93,6 +93,20 @@ def test_developers_and_deleting(db):
     assert [e["action"] for e in log][:2] == ["deleted", "developer"] and log[0]["target_email"] == "ana@example.test"
 
 
+def test_admin_password_reset(db):
+    dev, ana = db
+    old_hash = accounts.get(ana["id"])["pw_hash"]
+    new_password = accounts.admin_reset_password(dev, ana["id"])
+    user = accounts.get(ana["id"])
+    assert user["pw_hash"] != old_hash                                   # changed, and never the old one
+    assert accounts.authenticate(ana["email"], new_password)             # the new one works
+    assert not accounts.authenticate(ana["email"], "a-long-password")    # the old one doesn't
+    log = accounts.admin_log()
+    assert log[0]["action"] == "password reset" and new_password not in str(log[0])   # never logged
+    with pytest.raises(ValueError):
+        accounts.admin_reset_password(dev, 999999)
+
+
 def test_list_and_stats(db):
     dev, ana = db
     accounts.set_access(dev, ana["id"], "full")
@@ -146,6 +160,18 @@ def test_page_actions(web, db):
     assert accounts.get(ana["id"]) is None
     page = c.get("/dev").data.decode()
     assert "ana@example.test was deleted" in page and re.search(r"deleted.*ana@example\.test", page, re.S)
+
+
+def test_page_password_reset(web, db):
+    c, login = web
+    dev, ana = db
+    login(dev)
+    r = c.post(f"/dev/users/{ana['id']}/password", data={"csrf_token": "tok"})
+    assert r.status_code == 302
+    page = c.get("/dev").data.decode()
+    assert f"{ana['email']}&#39;s password is now:" in page
+    match = re.search(r"password is now: (\S+)", page)
+    assert match and accounts.authenticate(ana["email"], match.group(1))
 
 
 def test_blocked_user_cannot_log_in(web, db):

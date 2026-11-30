@@ -116,6 +116,10 @@
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
               <button class="btn sm ghost" type="submit">Sign out everywhere</button>
             </form>
+            <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='password') }}" onsubmit='return confirm({{ ("Reset the password of " ~ u.email ~ "? A new one is generated and shown once -- tell it to them yourself.")|tojson }})'>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">
+              <button class="btn sm ghost" type="submit">Reset password</button>
+            </form>
             {% if not me %}
             <form method="post" action="{{ url_for('dev.dev_action', uid=u.id, action='developer') }}" onsubmit='return confirm({{ (("Remove developer rights from " ~ u.email ~ "?") if u.is_admin else ("Make " ~ u.email ~ " a developer? They will see every user and can change them.")) | tojson }})'>
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="back" value="{{ back }}">

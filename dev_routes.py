@@ -9,6 +9,7 @@ dev_routes.py: developer mode. Admins (developer accounts) manage every user her
   POST /dev/users/<id>/signout           ends every session and Windows app sign-in
   POST /dev/users/<id>/developer         on = 1 | 0
   POST /dev/users/<id>/note              a private note about the user
+  POST /dev/users/<id>/password          resets to a fresh random password, shown once
   POST /dev/users/<id>/delete            confirm = the user's email -> account deleted
 
 It runs where the accounts are: the online service (cloud.py) and the self-hosted web server. In the
@@ -25,7 +26,7 @@ import accounts
 import auth
 
 bp = Blueprint("dev", __name__)
-ACTIONS = ("access", "plan", "trial", "cancel", "signout", "developer", "note", "delete")
+ACTIONS = ("access", "plan", "trial", "cancel", "signout", "developer", "note", "password", "delete")
 
 
 def _admin() -> dict:
@@ -95,6 +96,9 @@ def dev_action(uid, action):
         elif action == "note":
             accounts.set_dev_note(admin, uid, f.get("note", ""))
             msg = "Note saved."
+        elif action == "password":
+            new_password = accounts.admin_reset_password(admin, uid)
+            msg = f"{who}'s password is now: {new_password} — copy it now, it won't be shown again."
         else:  # delete
             if (f.get("confirm") or "").strip().lower() != who.lower():
                 raise ValueError("Type the user's email exactly to delete the account.")
